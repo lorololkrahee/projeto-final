@@ -94,4 +94,9 @@ class Produto
 
         return $this;
     }
+
+    public function isDisponivel(): bool
+    {
+        return ($this->quantidade ?? 0) > 0;
+    }
 }

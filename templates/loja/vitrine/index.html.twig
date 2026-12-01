@@ -3,6 +3,112 @@
 {% block title %}Vitrine{% endblock %}
 
 {% block conteudo_loja %}
-    <h1>Vitrine ByteForge</h1>
-    <p>Layout base funcionando!</p>
+    <style>
+        .vitrine-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-produtos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-produto {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .selo-status {
+            display: inline-block;
+            width: fit-content;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .selo-disponivel {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .selo-esgotado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .preco-produto {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0.25rem 0;
+        }
+
+        .btn-comprar {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--cor-tema, #0f172a);
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-comprar.esgotado,
+        .btn-comprar:disabled {
+            background: #cbd5e1;
+            color: #475569;
+            cursor: not-allowed;
+        }
+        
+    </style>
+
+    <div class="vitrine-header">
+        <h1>Vitrine ByteForge</h1>
+        <p>Layout base funcionando!</p>
+    </div>
+
+    <div class="grid-produtos">
+        {% for produto in produtos %}
+            {% set disponivel = produto.quantidade > 0 %}
+
+            <article class="card-produto">
+                <div>
+                    {% if disponivel %}
+                        <span class="selo-status selo-disponivel">Disponível</span>
+                    {% else %}
+                        <span class="selo-status selo-esgotado">Esgotado</span>
+                    {% endif %}
+
+                    <h3>{{ produto.nome }}</h3>
+
+                    {% if produto.descricao %}
+                        <p>{{ produto.descricao }}</p>
+                    {% endif %}
+
+                    <p class="preco-produto">R$ {{ produto.valor|number_format(2, ',', '.') }}</p>
+                </div>
+
+                {% if disponivel %}
+                    <form method="post" action="#">
+                        <button type="submit" class="btn-comprar">Adicionar ao carrinho</button>
+                    </form>
+                {% else %}
+                    <button type="button" class="btn-comprar esgotado" disabled>Esgotado</button>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>Nenhum produto cadastrado na vitrine.</p>
+        {% endfor %}
+    </div>
 {% endblock %}
