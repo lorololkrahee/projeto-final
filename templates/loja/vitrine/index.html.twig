@@ -1,8 +1,36 @@
 {% extends 'loja/baseloja.html.twig' %}
 
-{% block title %}Vitrine{% endblock %}
+{% block title %}{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine' }}{% endblock %}
 
 {% block conteudo_loja %}
-    <h1>Vitrine ByteForge</h1>
-    <p>Layout base funcionando!</p>
+    <h1>{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine ByteForge' }}</h1>
+
+    {% if produtos is empty %}
+        <p>Nenhum produto {{ categoriaAtual ? 'nesta categoria' : 'disponível no momento' }}.</p>
+    {% else %}
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for produto in produtos %}
+                <div class="col">
+                    <div class="card h-100">
+                        {% if produto.imagem %}
+                            <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}"
+                                 class="card-img-top" alt="{{ produto.nome }}"
+                                 style="height: 220px; object-fit: contain;">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light text-muted"
+                                 style="height: 220px;">Sem imagem</div>
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ produto.nome }}</h5>
+                            <p class="text-muted small mb-1">{{ produto.categoria.nome }}</p>
+                            <p class="fw-bold fs-5 mb-0">
+                                R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}
