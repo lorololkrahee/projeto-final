@@ -24,11 +24,14 @@ class Produto
     #[ORM\JoinColumn(nullable: false)]
     private ?Categoria $categoria = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $valor = null;
+    #[ORM\Column(type: Types::INTEGER)]
+    private ?int $valorCentavos = null;
 
     #[ORM\Column]
     private ?int $quantidade = null;
+
+    #[ORM\Column(length:255, nullable:true)]
+    private ?string $imagem = null;
 
     public function getId(): ?int
     {
@@ -71,14 +74,14 @@ class Produto
         return $this;
     }
 
-    public function getValor(): ?string
+    public function getValor(): ?int
     {
-        return $this->valor;
+        return $this->valorCentavos;
     }
 
-    public function setValor(string $valor): static
+    public function setValor(int $valor): static
     {
-        $this->valor = $valor;
+        $this->valorCentavos = $valor;
 
         return $this;
     }
@@ -92,6 +95,17 @@ class Produto
     {
         $this->quantidade = $quantidade;
 
+        return $this;
+    }
+
+    public function getImagem(): ?string
+    {
+        return $this->imagem;
+    }
+
+    public function setImagem(string $imagem): static
+    {
+        $this->imagem = $imagem;
         return $this;
     }
 }

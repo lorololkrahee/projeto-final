@@ -27,7 +27,7 @@
                     <td>{{ produto.nome }}</td>
                     <td>{{ produto.descricao }}</td>
                     <td>{{ produto.categoria.nome }}</td>
-                    <td>R$ {{ produto.valor|number_format(2, ',', '.') }}</td>
+                    <td>R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}</td>
                     <td>{{ produto.quantidade }}</td>
                     <td>
                         <div class="d-flex gap-1 flex-wrap">
