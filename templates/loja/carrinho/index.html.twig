@@ -1,0 +1,48 @@
+{% extends 'loja/baseloja.html.twig' %}
+
+{% block title %}Carrinho{% endblock %}
+
+{% block conteudo_loja %}
+
+    <div class="container py-4">
+
+        <h1 class="mb-4">Meu carrinho</h1>
+
+        {% if produtos is empty %}
+            <div class="alert alert-info">
+                Seu carrinho está vazio.
+            </div>
+        {% else %}
+            <div class="row g-4">
+                {% for item in produtos %}
+                    {% set produto = item.produto %}
+                    <div class="col">
+                        <div class="card h-100">
+                            {% if produto.imagem %}
+                                <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" class="card-img-top" alt="{{ produto.nome }}" style="height: 220px; object-fit: contain;">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height: 220px;">Sem imagem</div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ produto.nome }}</h5>
+                                <p class="text-muted small mb-1">{{ produto.categoria.nome }}</p>
+                                <p class="fw-bold fs-5">R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}</p>
+                                <p>Quantidade:{{ item.quantidade }}</p>
+                                <div class="d-flex gap-2">
+                                <form method="POST" action="{{ path('loja_carrinho_remover', {id: produto.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
+                                    <button type="submit" class="btn btn-danger">remover 1 unidade</button>
+                                </form>
+                                <form method="POST" action="{{ path('loja_carrinho_remover_tudo', {id: produto.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('remover_tudo_carrinho' ~ produto.id) }}">
+                                    <button type="submit" class="btn btn-danger">Remover tudo</button>
+                                </form>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

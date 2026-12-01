@@ -161,19 +161,24 @@
 
     <header class="topo-loja">
         <div class="container-loja topo-loja-inner">
-            <a href="#" class="marca-loja">
+            <a href="{{ path('loja_vitrine') }}" class="marca-loja">
                 <span class="marca-badge">BF</span>
                 <span>{{ nome_loja|default('ByteForge') }}</span>
             </a>
 
             <nav class="menu-categorias" aria-label="Categorias">
-                <a href="#" class="ativo">Futuras Categorias</a>
+                {% set atual = categoriaAtual|default(null) %}
+
+                <a href="{{ path('loja_vitrine') }}"{% if atual is null %} class="ativo"{% endif %}>Todas</a>
+
                 {% for categoria in categorias|default([]) %}
-                    <a href="#">{{ categoria.nome }}</a>
+                    <a href="{{ path('loja_vitrine', {categoria: categoria.id}) }}"{% if atual and atual.id == categoria.id %} class="ativo"{% endif %}>
+                        {{ categoria.nome }}
+                    </a>
                 {% endfor %}
             </nav>
 
-            <a href="#" class="btn-carrinho">
+            <a href="{{ path('loja_carrinho')}}" class="btn-carrinho">
                 <span>Carrinho</span>
                 <span class="carrinho-contador">{{ total_itens_carrinho }}</span>
             </a>
