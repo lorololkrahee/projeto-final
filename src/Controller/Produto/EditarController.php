@@ -30,7 +30,7 @@ class EditarController extends AbstractController
                 'nome' => $produto->getNome(),
                 'descricao' => $produto->getDescricao(),
                 'categoria' => $produto->getCategoria()?->getId(),
-                'valor' => $produto->getValor(),
+                'valor' => number_format($produto->getValor() / 100, 2, '.', '.'),
             ],
         ]);
     }

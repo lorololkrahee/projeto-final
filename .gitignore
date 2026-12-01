@@ -11,3 +11,4 @@
 /.phpunit.cache/
 /public/assets/
 /assets/vendor/
+public/uploads/*
