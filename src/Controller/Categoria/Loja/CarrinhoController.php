@@ -86,29 +86,23 @@ class CarrinhoController extends AbstractController
         return $this->redirectToRoute('loja_carrinho');
     }
     
-    #[Route('/carrinho/remover-tudo/{id}', name: 'loja_carrinho_remover_tudo', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function removerTudo(Produto $produto, Request $request): Response
+    #[Route('/carrinho/adicionar/carrinho{id}', name: 'loja_carrinho_adicionar_carrinho', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function adicionarcarrinho(Produto $produto, Request $request): Response
     {
-    if (!$this->isCsrfTokenValid(
-        'remover_tudo_carrinho' . $produto->getId(),
-        $request->request->getString('_token')
-    )) {
+    if (!$this->isCsrfTokenValid('adicionar_carrinho' . $produto->getId(), $request->request->getString('_token'))) {
         throw $this->createAccessDeniedException('Token inválido.');
     }
 
     $session = $request->getSession();
     $carrinho = $session->get('carrinho', []);
 
-    unset($carrinho[$produto->getId()]);
+    $id = $produto->getId();
+    $carrinho[$id] = ($carrinho[$id] ?? 0) + 1;
 
     $session->set('carrinho', $carrinho);
 
-    $this->addFlash(
-        'success',
-        '"' . $produto->getNome() . '" foi removido completamente do carrinho.'
-    );
+    $this->addFlash('success', '"' . $produto->getNome() . '" adicionado ao carrinho.');
 
     return $this->redirectToRoute('loja_carrinho');
 }
-
 }

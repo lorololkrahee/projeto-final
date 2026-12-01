@@ -29,13 +29,13 @@
                                 <p class="fw-bold fs-5">R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}</p>
                                 <p>Quantidade:{{ item.quantidade }}</p>
                                 <div class="d-flex gap-2">
+                                <form method="POST" action="{{ path('loja_carrinho_adicionar_carrinho', {id: produto.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
+                                    <button type="submit" class="btn btn-primary"> + 1</button>
+                                </form>
                                 <form method="POST" action="{{ path('loja_carrinho_remover', {id: produto.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
-                                    <button type="submit" class="btn btn-danger">remover 1 unidade</button>
-                                </form>
-                                <form method="POST" action="{{ path('loja_carrinho_remover_tudo', {id: produto.id}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('remover_tudo_carrinho' ~ produto.id) }}">
-                                    <button type="submit" class="btn btn-danger">Remover tudo</button>
+                                    <button type="submit" class="btn btn-danger">- 1</button>
                                 </form>
                             </div>
                             </div>
