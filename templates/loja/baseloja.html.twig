@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Loja{% endblock %} — {{ nome_loja|default('ByteForge') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logotipo.svg') }}">
+    {% block stylesheets %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+    <style>
+        :root {
+            --cor-tema: {{ cor_tema|default('#d64806') }};
+            --cor-tema-hover: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #4c1ea1;
+            color: #144dd1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container-loja {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Cabeçalho */
+        .topo-loja {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.9rem 0;
+        }
+
+        .topo-loja-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .marca-loja {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .marca-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--cor-tema);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+
+        .menu-categorias {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .menu-categorias a {
+            text-decoration: none;
+            color: #475569;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .menu-categorias a:hover,
+        .menu-categorias a.ativo {
+            background: var(--cor-tema);
+            color: #ffffff;
+        }
+
+        .btn-carrinho {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            background: var(--cor-tema);
+            color: #ffffff;
+            padding: 0.5rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+
+        .btn-carrinho:hover {
+            background: var(--cor-tema-hover);
+        }
+
+        .carrinho-contador {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 0.1rem 0.45rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+        }
+
+        /* Conteúdo principal */
+        .main-loja {
+            flex: 1;
+            padding: 2rem 0 3rem;
+        }
+
+        .flash-msg {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background: #e0f2fe;
+            color: #0c4a6e;
+            margin-bottom: 1rem;
+        }
+
+        /* Rodapé */
+        .rodape-loja {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 1.25rem 0;
+            color: #64748b;
+            font-size: 0.88rem;
+        }
+
+        .rodape-loja-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+    {% set carrinho = app.session.get('carrinho', []) %}
+    {% set total_itens_carrinho = carrinho|reduce((carry, qtd) => carry + qtd, 0) %}
+
+    <header class="topo-loja">
+        <div class="container-loja topo-loja-inner">
+            <a href="#" class="marca-loja">
+                <span class="marca-badge">BF</span>
+                <span>{{ nome_loja|default('ByteForge') }}</span>
+            </a>
+
+            <nav class="menu-categorias" aria-label="Categorias">
+                <a href="#" class="ativo">Futuras Categorias</a>
+                {% for categoria in categorias|default([]) %}
+                    <a href="#">{{ categoria.nome }}</a>
+                {% endfor %}
+            </nav>
+
+            <a href="#" class="btn-carrinho">
+                <span>Carrinho</span>
+                <span class="carrinho-contador">{{ total_itens_carrinho }}</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="main-loja">
+        <div class="container-loja">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash-msg flash-{{ label }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block conteudo_loja %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="rodape-loja">
+        <div class="container-loja rodape-loja-inner">
+            <span><strong>{{ nome_loja|default('ByteForge') }}</strong> — Forje seu desempenho </span>
+            <span>Dupla: Mateus Giacomin e Lorenzo</span>
+        </div>
+    </footer>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>
