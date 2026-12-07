@@ -43,8 +43,8 @@
                 <p class="produto-estoque esgotado">Produto esgotado</p>
             {% endif %}
 
-            <form method="post" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="produto-form">
-                <input type="hidden" name="_token" value="{{ csrf_token('carrinho' ~ produto.id) }}">
+            <form method="post" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="produto-form" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
                 <input type="number" name="quantidade" value="1" min="1" max="{{ produto.quantidade }}"
                        {% if produto.quantidade < 1 %}disabled{% endif %}>
                 <button type="submit" {% if produto.quantidade < 1 %}disabled{% endif %}>Adicionar ao carrinho</button>
