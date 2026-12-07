@@ -1,0 +1,109 @@
+{% extends 'loja/baseloja.html.twig' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block conteudo_loja %}
+    <div class="container py-4">
+        <h1 class="mb-4">Finalizar pedido</h1>
+
+        <form method="post" action="{{ path('loja_carrinho_finalizar') }}" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('finalizar_pedido') }}">
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Itens selecionados para compra</div>
+                        <ul class="list-group list-group-flush">
+                            {% for item in itens %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <div>
+                                        <div class="fw-semibold">{{ item.produto.nome }}</div>
+                                        <small class="text-muted">{{ item.quantidade }}x R$ {{ (item.produto.valor / 100)|number_format(2, ',', '.') }}</small>
+                                    </div>
+                                    <span class="fw-bold">R$ {{ (item.subtotal / 100)|number_format(2, ',', '.') }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold">Dados do cliente</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="cliente_nome" class="form-label">Nome completo</label>
+                                <input id="cliente_nome" type="text" name="cliente[nome]" class="form-control" required>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="cliente_email" class="form-label">E-mail</label>
+                                    <input id="cliente_email" type="email" name="cliente[email]" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cliente_telefone" class="form-label">Telefone</label>
+                                    <input id="cliente_telefone" type="text" name="cliente[telefone]" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white fw-bold">Endereço de entrega</div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-9">
+                                    <label for="endereco_logradouro" class="form-label">Logradouro</label>
+                                    <input id="endereco_logradouro" type="text" name="endereco[logradouro]" class="form-control" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="endereco_numero" class="form-label">Número</label>
+                                    <input id="endereco_numero" type="text" name="endereco[numero]" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="endereco_complemento" class="form-label">Complemento</label>
+                                    <input id="endereco_complemento" type="text" name="endereco[complemento]" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="endereco_bairro" class="form-label">Bairro</label>
+                                    <input id="endereco_bairro" type="text" name="endereco[bairro]" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="endereco_cidade" class="form-label">Cidade</label>
+                                    <input id="endereco_cidade" type="text" name="endereco[cidade]" class="form-control" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="endereco_uf" class="form-label">UF</label>
+                                    <input id="endereco_uf" type="text" name="endereco[uf]" maxlength="2" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="endereco_cep" class="form-label">CEP</label>
+                                    <input id="endereco_cep" type="text" name="endereco[cep]" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">Total do pedido</h5>
+                            <p class="fs-4 fw-bold mb-4">R$ {{ (totalCentavos / 100)|number_format(2, ',', '.') }}</p>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn text-white fw-semibold" style="background-color: #d64500;">
+                                    Confirmar pedido
+                                </button>
+                                <a href="{{ path('loja_carrinho') }}" class="btn btn-outline-secondary">Voltar ao carrinho</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}

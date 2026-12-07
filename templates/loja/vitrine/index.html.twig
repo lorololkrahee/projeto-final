@@ -22,7 +22,7 @@
                         {% endif %}
 
                         <div class="card-body">
-                            <h5 class="card-title">{{ produto.nome }}</h5>
+                            <h5 class="card-title"><a href="{{ path('loja_produto', {id: produto.id}) }}" class="stretched-link text-decoration-none text-reset">{{ produto.nome }}</a></h5>
                             <p class="text-muted small mb-1">{{ produto.categoria.nome }}</p>
                             <p class="fw-bold fs-5 mb-0">
                                 R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}
