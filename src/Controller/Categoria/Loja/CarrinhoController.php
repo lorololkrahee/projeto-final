@@ -1,0 +1,291 @@
+<?php
+
+namespace App\Controller\Categoria\Loja;
+
+use App\Entity\Cliente;
+use App\Entity\Endereco;
+use App\Entity\ItemPedido;
+use App\Entity\Pedido;
+use App\Entity\Produto;
+use App\Repository\ProdutoRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Route('/carrinho')]
+final class CarrinhoController extends AbstractController
+{
+    #[Route('', name: 'loja_carrinho', methods: ['GET'])]
+    public function index(SessionInterface $session, ProdutoRepository $produtoRepository): Response
+    {
+        $carrinho = $session->get('carrinho', []);
+        $produtos = [];
+
+        foreach ($carrinho as $produtoId => $quantidade) {
+            $produto = $produtoRepository->find($produtoId);
+
+            if (!$produto || $produto->getQuantidade() <= 0) {
+                unset($carrinho[$produtoId]);
+                continue;
+            }
+
+            $qtdAjustada = min($quantidade, $produto->getQuantidade());
+            $carrinho[$produtoId] = $qtdAjustada;
+
+            $produtos[] = [
+                'produto' => $produto,
+                'quantidade' => $qtdAjustada,
+            ];
+        }
+
+        $session->set('carrinho', $carrinho);
+
+        return $this->render('loja/carrinho/index.html.twig', [
+            'produtos' => $produtos,
+        ]);
+    }
+
+    #[Route('/adicionar/{id}', name: 'loja_carrinho_adicionar', methods: ['POST'])]
+    public function adicionar(Produto $produto, Request $request, SessionInterface $session): Response
+    {
+        $token = (string) $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('adicionar_carrinho' . $produto->getId(), $token)) {
+            throw $this->createAccessDeniedException('Token CSRF inválido.');
+        }
+
+        $quantidadeSolicitada = max(1, $request->request->getInt('quantidade', 1));
+        $carrinho = $session->get('carrinho', []);
+        $id = $produto->getId();
+        $qtdAtual = (int) ($carrinho[$id] ?? 0);
+        $estoqueMaximo = (int) $produto->getQuantidade();
+
+        if ($estoqueMaximo <= 0) {
+            $this->addFlash('warning', sprintf('O produto "%s" está sem estoque.', $produto->getNome()));
+            return $this->redirectToRoute('loja_carrinho');
+        }
+
+        $novaQtd = min($qtdAtual + $quantidadeSolicitada, $estoqueMaximo);
+
+        if ($novaQtd > $qtdAtual) {
+            $carrinho[$id] = $novaQtd;
+            $session->set('carrinho', $carrinho);
+        } else {
+            $this->addFlash('warning', sprintf('Estoque máximo atingido para "%s".', $produto->getNome()));
+        }
+
+        return $this->redirectToRoute('loja_carrinho');
+    }
+
+    #[Route('/remover/{id}', name: 'loja_carrinho_remover', methods: ['POST'])]
+    public function remover(Produto $produto, Request $request, SessionInterface $session): Response
+    {
+        if (!$this->isCsrfTokenValid('remover_carrinho' . $produto->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF inválido.');
+        }
+
+        $carrinho = $session->get('carrinho', []);
+        $id = $produto->getId();
+
+        if (isset($carrinho[$id])) {
+            if ($carrinho[$id] > 1) {
+                $carrinho[$id]--;
+            } else {
+                unset($carrinho[$id]);
+            }
+            $session->set('carrinho', $carrinho);
+        }
+
+        return $this->redirectToRoute('loja_carrinho');
+    }
+
+    #[Route('/excluir/{id}', name: 'loja_carrinho_excluir', methods: ['POST'])]
+    public function excluir(Produto $produto, Request $request, SessionInterface $session): Response
+    {
+        if (!$this->isCsrfTokenValid('excluir_carrinho' . $produto->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF inválido.');
+        }
+
+        $carrinho = $session->get('carrinho', []);
+        unset($carrinho[$produto->getId()]);
+        $session->set('carrinho', $carrinho);
+
+        return $this->redirectToRoute('loja_carrinho');
+    }
+
+    #[Route('/checkout', name: 'loja_checkout', methods: ['GET'])]
+    public function checkout(Request $request, SessionInterface $session, ProdutoRepository $produtoRepository): Response
+    {
+        $idsSelecionados = array_map('intval', $request->query->all('itens_selecionados'));
+        $carrinho = $session->get('carrinho', []);
+
+        if (empty($idsSelecionados)) {
+            $this->addFlash('warning', 'Selecione ao menos um item para seguir para o checkout.');
+            return $this->redirectToRoute('loja_carrinho');
+        }
+
+        $itensPedido = [];
+        $totalCentavos = 0;
+
+        foreach ($idsSelecionados as $id) {
+            if (!isset($carrinho[$id])) {
+                continue;
+            }
+
+            $produto = $produtoRepository->find($id);
+            if (!$produto || $produto->getQuantidade() <= 0) {
+                continue;
+            }
+
+            $quantidade = min($carrinho[$id], $produto->getQuantidade());
+            $subtotal = $produto->getValor() * $quantidade;
+
+            $itensPedido[] = [
+                'produto' => $produto,
+                'quantidade' => $quantidade,
+                'subtotal' => $subtotal,
+            ];
+            $totalCentavos += $subtotal;
+        }
+
+        if (empty($itensPedido)) {
+            $this->addFlash('warning', 'Nenhum item válido selecionado para compra.');
+            return $this->redirectToRoute('loja_carrinho');
+        }
+
+        $session->set('checkout_ids', array_column(array_map(fn($i) => ['id' => $i['produto']->getId()], $itensPedido), 'id'));
+
+        return $this->render('loja/carrinho/checkout.html.twig', [
+            'itens' => $itensPedido,
+            'totalCentavos' => $totalCentavos,
+        ]);
+    }
+
+    #[Route('/checkout', name: 'loja_carrinho_finalizar', methods: ['POST'])]
+    public function finalizar(
+        Request $request,
+        SessionInterface $session,
+        ProdutoRepository $produtoRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $token = (string) $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('finalizar_pedido', $token)) {
+            throw $this->createAccessDeniedException('Token CSRF inválido.');
+        }
+
+        $checkoutIds = array_map('intval', $session->get('checkout_ids', []));
+        $carrinho = $session->get('carrinho', []);
+
+        if (empty($checkoutIds)) {
+            $this->addFlash('warning', 'Nenhum item selecionado para finalizar o pedido.');
+            return $this->redirectToRoute('loja_carrinho');
+        }
+
+        $dadosCliente = $request->request->all('cliente');
+        $dadosEndereco = $request->request->all('endereco');
+
+        $nome = trim((string) ($dadosCliente['nome'] ?? ''));
+        $email = trim((string) ($dadosCliente['email'] ?? ''));
+        $telefone = trim((string) ($dadosCliente['telefone'] ?? ''));
+
+        $logradouro = trim((string) ($dadosEndereco['logradouro'] ?? ''));
+        $numero = trim((string) ($dadosEndereco['numero'] ?? ''));
+        $complemento = trim((string) ($dadosEndereco['complemento'] ?? ''));
+        $bairro = trim((string) ($dadosEndereco['bairro'] ?? ''));
+        $cidade = trim((string) ($dadosEndereco['cidade'] ?? ''));
+        $uf = strtoupper(trim((string) ($dadosEndereco['uf'] ?? '')));
+        $cep = trim((string) ($dadosEndereco['cep'] ?? ''));
+
+        if (
+            $nome === '' || $email === '' ||
+            $logradouro === '' || $numero === '' || $bairro === '' ||
+            $cidade === '' || $uf === '' || $cep === ''
+        ) {
+            $this->addFlash('danger', 'Preencha todos os campos obrigatórios de cliente e endereço.');
+            return $this->redirectToRoute('loja_carrinho');
+        }
+
+        $entityManager->beginTransaction();
+
+        try {
+            $cliente = (new Cliente())
+                ->setNome($nome)
+                ->setEmail($email)
+                ->setTelefone($telefone !== '' ? $telefone : null);
+
+            $endereco = (new Endereco())
+                ->setLogradouro($logradouro)
+                ->setNumero($numero)
+                ->setComplemento($complemento !== '' ? $complemento : null)
+                ->setBairro($bairro)
+                ->setCidade($cidade)
+                ->setUf($uf)
+                ->setCep($cep);
+
+            $cliente->addEndereco($endereco);
+
+            $pedido = (new Pedido())
+                ->setCliente($cliente)
+                ->setEnderecoEntrega($endereco)
+                ->setStatus('confirmado');
+
+            $itensProcessados = 0;
+
+            foreach ($checkoutIds as $produtoId) {
+                if (!isset($carrinho[$produtoId])) {
+                    continue;
+                }
+
+                $produto = $produtoRepository->find($produtoId);
+                if (!$produto) {
+                    continue;
+                }
+
+                $qtdSolicitada = (int) $carrinho[$produtoId];
+                $estoqueAtual = (int) $produto->getQuantidade();
+                $qtdFinal = min($qtdSolicitada, $estoqueAtual);
+
+                if ($qtdFinal <= 0) {
+                    continue;
+                }
+
+                $produto->setQuantidade($estoqueAtual - $qtdFinal);
+
+                $itemPedido = (new ItemPedido())
+                    ->setProduto($produto)
+                    ->setQuantidade($qtdFinal)
+                    ->setPrecoUnitarioCentavos((int) $produto->getValor());
+
+                $pedido->addItem($itemPedido);
+
+                unset($carrinho[$produtoId]);
+                $itensProcessados++;
+            }
+
+            if ($itensProcessados === 0) {
+                $entityManager->rollback();
+                $this->addFlash('warning', 'Os itens selecionados não têm estoque disponível no momento.');
+                return $this->redirectToRoute('loja_carrinho');
+            }
+
+            $pedido->recalcularTotal();
+
+            $entityManager->persist($cliente);
+            $entityManager->persist($pedido);
+            $entityManager->flush();
+            $entityManager->commit();
+
+            $session->set('carrinho', $carrinho);
+            $session->remove('checkout_ids');
+
+            $this->addFlash('success', sprintf('Pedido #%d confirmado com sucesso!', $pedido->getId()));
+            return $this->redirectToRoute('loja_carrinho');
+        } catch (\Throwable $e) {
+            $entityManager->rollback();
+            $this->addFlash('danger', 'Não foi possível concluir o pedido agora.');
+            return $this->redirectToRoute('loja_carrinho');
+        }
+    }
+}

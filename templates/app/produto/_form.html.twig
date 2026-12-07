@@ -8,7 +8,7 @@
     </div>
 {% endif %}
 
-<form action="{{ acao }}" method="post" style="max-width: 560px;">
+<form action="{{ acao }}" method="post" enctype="multipart/form-data" style="max-width: 560px;">
     <div class="mb-3">
         <label for="nome" class="form-label">Nome</label>
         <input type="text" class="form-control" id="nome" name="nome" value="{{ dados.nome|default('') }}" maxlength="100" required>
@@ -40,6 +40,20 @@
             <input type="number" class="form-control" id="quantidade" name="quantidade" value="{{ dados.quantidade|default('') }}" min="0" step="1" required>
         </div>
     {% endif %}
+
+    <div class="mb-3">
+        <label for="imagem" class="form-label">Imagem</label>
+
+        {% if produto is defined and produto.imagem %}
+            <div class="mb-2">
+                <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" alt="Imagem atual de {{ produto.nome }}" class="img-thumbnail" style="max-width: 160px;">
+                <div class="form-text">Imagem atual. Envie outra para substituir.</div>
+            </div>
+        {% endif %}
+
+        <input type="file" class="form-control" id="imagem" name="imagem" accept="image/jpeg,image/png,image/webp">
+        <div class="form-text">JPG, PNG ou WEBP, até 2 MB.</div>
+    </div>
 
     <button type="submit" class="btn btn-primary">{{ botao }}</button>
     <a href="{{ path('listar_produtos') }}" class="btn btn-link">Cancelar</a>
