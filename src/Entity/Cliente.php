@@ -2,12 +2,12 @@
 
 namespace App\Entity;
 
-use App\Repository\ClienteRepository;
+use App\Repository\EnderecoRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: ClienteRepository::class)]
+#[ORM\Entity(repositoryClass: EnderecoRepository::class)]
 class Cliente
 {
     #[ORM\Id]

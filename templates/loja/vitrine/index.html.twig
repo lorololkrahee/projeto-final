@@ -3,7 +3,7 @@
 {% block title %}{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine' }}{% endblock %}
 
 {% block conteudo_loja %}
-    <h1>{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine ByteForge' }}</h1>
+    <h1>{{ categoriaAtual ? categoriaAtual.nome : 'ByteForge' }}</h1>
 
     {% if produtos is empty %}
         <p>Nenhum produto {{ categoriaAtual ? 'nesta categoria' : 'disponível no momento' }}.</p>
