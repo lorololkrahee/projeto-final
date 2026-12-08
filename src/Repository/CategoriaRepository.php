@@ -15,4 +15,22 @@ class CategoriaRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Categoria::class);
     }
+
+    public function salvar(Categoria $categoria, bool $flush = true): void
+    {
+        $this->getEntityManager()->persist($categoria);
+
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
+
+    public function remover(Categoria $categoria, bool $flush = true): void
+    {
+        $this->getEntityManager()->remove($categoria);
+
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
 }

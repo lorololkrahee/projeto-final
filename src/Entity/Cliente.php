@@ -38,18 +38,45 @@ class Cliente
         $this->pedidos = new ArrayCollection();
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getNome(): ?string { return $this->nome; }
-    public function setNome(string $nome): static { $this->nome = $nome; return $this; }
-    public function getEmail(): ?string { return $this->email; }
-    public function setEmail(string $email): static { $this->email = $email; return $this; }
-    public function getTelefone(): ?string { return $this->telefone; }
-    public function setTelefone(?string $telefone): static { $this->telefone = $telefone; return $this; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+    public function getNome(): ?string
+    {
+        return $this->nome;
+    }
+    public function setNome(string $nome): self
+    {
+        $this->nome = $nome;
+        return $this;
+    }
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+    public function setEmail(string $email): self
+    {
+        $this->email = $email;
+        return $this;
+    }
+    public function getTelefone(): ?string
+    {
+        return $this->telefone;
+    }
+    public function setTelefone(?string $telefone): self
+    {
+        $this->telefone = $telefone;
+        return $this;
+    }
 
     /** @return Collection<int, Endereco> */
-    public function getEnderecos(): Collection { return $this->enderecos; }
+    public function getEnderecos(): Collection
+    {
+        return $this->enderecos;
+    }
 
-    public function addEndereco(Endereco $endereco): static
+    public function addEndereco(Endereco $endereco): self
     {
         if (!$this->enderecos->contains($endereco)) {
             $this->enderecos->add($endereco);
@@ -58,7 +85,7 @@ class Cliente
         return $this;
     }
 
-    public function removeEndereco(Endereco $endereco): static
+    public function removeEndereco(Endereco $endereco): self
     {
         if ($this->enderecos->removeElement($endereco)) {
             if ($endereco->getCliente() === $this) {
@@ -69,5 +96,8 @@ class Cliente
     }
 
     /** @return Collection<int, Pedido> */
-    public function getPedidos(): Collection { return $this->pedidos; }
+    public function getPedidos(): Collection
+    {
+        return $this->pedidos;
+    }
 }

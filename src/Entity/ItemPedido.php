@@ -27,15 +27,46 @@ class ItemPedido
     #[ORM\Column]
     private ?int $precoUnitarioCentavos = null;
 
-    public function getId(): ?int { return $this->id; }
-    public function getPedido(): ?Pedido { return $this->pedido; }
-    public function setPedido(?Pedido $pedido): static { $this->pedido = $pedido; return $this; }
-    public function getProduto(): ?Produto { return $this->produto; }
-    public function setProduto(?Produto $produto): static { $this->produto = $produto; return $this; }
-    public function getQuantidade(): ?int { return $this->quantidade; }
-    public function setQuantidade(int $quantidade): static { $this->quantidade = $quantidade; return $this; }
-    public function getPrecoUnitarioCentavos(): ?int { return $this->precoUnitarioCentavos; }
-    public function setPrecoUnitarioCentavos(int $precoUnitarioCentavos): static { $this->precoUnitarioCentavos = $precoUnitarioCentavos; return $this; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+    public function getPedido(): ?Pedido
+    {
+        return $this->pedido;
+    }
+    public function setPedido(?Pedido $pedido): self
+    {
+        $this->pedido = $pedido;
+        return $this;
+    }
+    public function getProduto(): ?Produto
+    {
+        return $this->produto;
+    }
+    public function setProduto(?Produto $produto): self
+    {
+        $this->produto = $produto;
+        return $this;
+    }
+    public function getQuantidade(): ?int
+    {
+        return $this->quantidade;
+    }
+    public function setQuantidade(int $quantidade): self
+    {
+        $this->quantidade = $quantidade;
+        return $this;
+    }
+    public function getPrecoUnitarioCentavos(): ?int
+    {
+        return $this->precoUnitarioCentavos;
+    }
+    public function setPrecoUnitarioCentavos(int $precoUnitarioCentavos): self
+    {
+        $this->precoUnitarioCentavos = $precoUnitarioCentavos;
+        return $this;
+    }
 
     public function getSubtotalCentavos(): int
     {
