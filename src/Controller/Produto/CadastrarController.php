@@ -17,8 +17,7 @@ class CadastrarController extends AbstractController
         private ProdutoRepository $produtoRepository,
         private CategoriaRepository $categoriaRepository,
         private ProdutoFormulario $formulario,
-    ) {
-    }
+    ) {}
 
     #[Route('/app/produtos/cadastrar', name: 'cadastrar_produto_show', methods: ['GET'])]
     public function show(): Response

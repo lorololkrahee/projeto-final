@@ -42,21 +42,58 @@ class Pedido
         $this->criadoEm = new \DateTimeImmutable();
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getCliente(): ?Cliente { return $this->cliente; }
-    public function setCliente(?Cliente $cliente): static { $this->cliente = $cliente; return $this; }
-    public function getEnderecoEntrega(): ?Endereco { return $this->enderecoEntrega; }
-    public function setEnderecoEntrega(?Endereco $enderecoEntrega): static { $this->enderecoEntrega = $enderecoEntrega; return $this; }
-    public function getTotalCentavos(): ?int { return $this->totalCentavos; }
-    public function setTotalCentavos(int $totalCentavos): static { $this->totalCentavos = $totalCentavos; return $this; }
-    public function getStatus(): string { return $this->status; }
-    public function setStatus(string $status): static { $this->status = $status; return $this; }
-    public function getCriadoEm(): \DateTimeImmutable { return $this->criadoEm; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+    public function getCliente(): ?Cliente
+    {
+        return $this->cliente;
+    }
+    public function setCliente(?Cliente $cliente): self
+    {
+        $this->cliente = $cliente;
+        return $this;
+    }
+    public function getEnderecoEntrega(): ?Endereco
+    {
+        return $this->enderecoEntrega;
+    }
+    public function setEnderecoEntrega(?Endereco $enderecoEntrega): self
+    {
+        $this->enderecoEntrega = $enderecoEntrega;
+        return $this;
+    }
+    public function getTotalCentavos(): ?int
+    {
+        return $this->totalCentavos;
+    }
+    public function setTotalCentavos(int $totalCentavos): self
+    {
+        $this->totalCentavos = $totalCentavos;
+        return $this;
+    }
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+    public function setStatus(string $status): self
+    {
+        $this->status = $status;
+        return $this;
+    }
+    public function getCriadoEm(): \DateTimeImmutable
+    {
+        return $this->criadoEm;
+    }
 
     /** @return Collection<int, ItemPedido> */
-    public function getItens(): Collection { return $this->itens; }
+    public function getItens(): Collection
+    {
+        return $this->itens;
+    }
 
-    public function addItem(ItemPedido $item): static
+    public function addItem(ItemPedido $item): self
     {
         if (!$this->itens->contains($item)) {
             $this->itens->add($item);

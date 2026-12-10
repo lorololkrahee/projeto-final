@@ -27,6 +27,9 @@
                         </ul>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ path('listar_pedidos') }}" class="nav-link{% if 'pedido' in rota %} active{% endif %}"{% if 'pedido' in rota %} aria-current="page"{% endif %}>Pedidos</a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ path('app_logout') }}" class="btn btn-outline-danger m-0 ms-4">Sair</a>
                     </li>
                 </ul>

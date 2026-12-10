@@ -199,12 +199,12 @@ final class CarrinhoController extends AbstractController
         $cep = trim((string) ($dadosEndereco['cep'] ?? ''));
 
         if (
-            $nome === '' || $email === '' ||
+            $nome === '' || $email === '' || $telefone === '' ||
             $logradouro === '' || $numero === '' || $bairro === '' ||
             $cidade === '' || $uf === '' || $cep === ''
         ) {
             $this->addFlash('danger', 'Preencha todos os campos obrigatórios de cliente e endereço.');
-            return $this->redirectToRoute('loja_carrinho');
+            return $this->redirectToRoute('loja_checkout');
         }
 
         $entityManager->beginTransaction();
@@ -213,7 +213,7 @@ final class CarrinhoController extends AbstractController
             $cliente = (new Cliente())
                 ->setNome($nome)
                 ->setEmail($email)
-                ->setTelefone($telefone !== '' ? $telefone : null);
+                ->setTelefone($telefone);
 
             $endereco = (new Endereco())
                 ->setLogradouro($logradouro)
