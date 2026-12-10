@@ -43,7 +43,7 @@ class Produto
         return $this->nome;
     }
 
-    public function setNome(string $nome): static
+    public function setNome(string $nome): self
     {
         $this->nome = $nome;
 
@@ -55,7 +55,7 @@ class Produto
         return $this->descricao;
     }
 
-    public function setDescricao(?string $descricao): static
+    public function setDescricao(?string $descricao): self
     {
         $this->descricao = $descricao;
 
@@ -67,7 +67,7 @@ class Produto
         return $this->categoria;
     }
 
-    public function setCategoria(?Categoria $categoria): static
+    public function setCategoria(?Categoria $categoria): self
     {
         $this->categoria = $categoria;
 
@@ -79,7 +79,7 @@ class Produto
         return $this->valorCentavos;
     }
 
-    public function setValor(int $valor): static
+    public function setValor(int $valor): self
     {
         $this->valorCentavos = $valor;
 
@@ -91,7 +91,7 @@ class Produto
         return $this->quantidade;
     }
 
-    public function setQuantidade(int $quantidade): static
+    public function setQuantidade(int $quantidade): self
     {
         $this->quantidade = $quantidade;
 
@@ -103,7 +103,7 @@ class Produto
         return $this->imagem;
     }
 
-    public function setImagem(string $imagem): static
+    public function setImagem(string $imagem): self
     {
         $this->imagem = $imagem;
         return $this;
