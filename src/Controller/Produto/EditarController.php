@@ -17,8 +17,7 @@ class EditarController extends AbstractController
         private ProdutoRepository $produtoRepository,
         private CategoriaRepository $categoriaRepository,
         private ProdutoFormulario $formulario,
-    ) {
-    }
+    ) {}
 
     #[Route('/app/produtos/{id}', name: 'editar_produto_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Produto $produto): Response
@@ -30,7 +29,7 @@ class EditarController extends AbstractController
                 'nome' => $produto->getNome(),
                 'descricao' => $produto->getDescricao(),
                 'categoria' => $produto->getCategoria()?->getId(),
-                'valor' => number_format($produto->getValor() / 100, 2, '.', '.'),
+                'valor' => number_format($produto->getValor() / 100, 2, ',', ''),
             ],
         ]);
     }

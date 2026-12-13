@@ -1,120 +1,415 @@
 {% extends 'loja/baseloja.html.twig' %}
 
-{% block title %}Checkout{% endblock %}
+{% block title %}Checkout — {{ nome_loja|default('ByteForge') }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
     <style>
         .form-label.required::after {
             content: " *";
-            color: #dc3545;
+            color: #f87171;
             font-weight: 700;
+        }
+        .bf-checkout-card {
+            background-color: rgba(46, 42, 39, 0.94);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+            color: var(--bf-text-main);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .bf-checkout-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(140, 98, 57, 0.5);
+            background-color: rgba(28, 25, 23, 0.72);
+            font-family: "Cinzel", serif;
+            font-weight: 600;
+            color: var(--bf-text-main);
+        }
+        .bf-checkout-body {
+            padding: 20px;
+        }
+        .bf-item-resumo {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(140, 98, 57, 0.32);
+        }
+        .bf-item-resumo:last-child {
+            border-bottom: 0;
+        }
+        .bf-checkout-card .form-control,
+        .bf-checkout-card .form-select {
+            background-color: rgba(28, 25, 23, 0.9);
+            border: 1px solid var(--bf-border-bronze);
+            color: var(--bf-text-main);
+        }
+        .bf-checkout-card .form-control:focus,
+        .bf-checkout-card .form-select:focus {
+            background-color: rgba(28, 25, 23, 0.98);
+            border-color: #e06d22;
+            color: var(--bf-text-main);
+            box-shadow: 0 0 0 0.2rem rgba(200, 90, 23, 0.25);
+        }
+        .bf-checkout-card .form-control::placeholder {
+            color: rgba(199, 185, 168, 0.55);
+        }
+        .bf-checkout-card .form-check-input {
+            background-color: rgba(28, 25, 23, 0.9);
+            border-color: var(--bf-border-bronze);
+        }
+        .bf-checkout-card .form-check-input:checked {
+            background-color: var(--bf-accent-ember);
+            border-color: var(--bf-border-bronze);
+        }
+        .bf-btn-confirmar-bf {
+            background-color: var(--bf-accent-ember);
+            border: 1px solid var(--bf-border-bronze);
+            color: #fffdf9;
+            font-family: "Cinzel", serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .bf-btn-confirmar-bf:hover {
+            background-color: var(--bf-accent-ember-hover);
+            color: #fffdf9;
+        }
+        .bf-btn-voltar-bf {
+            background-color: rgba(28, 25, 23, 0.82);
+            border: 1px solid var(--bf-border-bronze);
+            color: var(--bf-text-main);
+            font-family: "Cinzel", serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+        .bf-btn-voltar-bf:hover {
+            background-color: rgba(46, 42, 39, 0.98);
+            color: #fffdf9;
         }
     </style>
 {% endblock %}
 
 {% block conteudo_loja %}
-    <div class="container py-4">
-        <h1 class="mb-4">Finalizar pedido</h1>
+    <h1 class="mb-4">Finalizar pedido</h1>
 
-        <form method="post" action="{{ path('loja_carrinho_finalizar') }}" data-turbo="false">
-            <input type="hidden" name="_token" value="{{ csrf_token('finalizar_pedido') }}">
+    <form method="post" action="{{ path('loja_carrinho_finalizar') }}" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token('finalizar_pedido') }}">
 
-            <div class="row g-4">
-                <div class="col-lg-8">
-                    <div class="card shadow-sm mb-4">
-                        <div class="card-header bg-white fw-bold">Itens selecionados para compra</div>
-                        <ul class="list-group list-group-flush">
-                            {% for item in itens %}
-                                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                                    <div>
-                                        <div class="fw-semibold">{{ item.produto.nome }}</div>
-                                        <small class="text-muted">{{ item.quantidade }}x R$ {{ (item.produto.valor / 100)|number_format(2, ',', '.') }}</small>
-                                    </div>
-                                    <span class="fw-bold">R$ {{ (item.subtotal / 100)|number_format(2, ',', '.') }}</span>
-                                </li>
-                            {% endfor %}
-                        </ul>
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="bf-checkout-card mb-4">
+                    <div class="bf-checkout-header">Itens selecionados para compra</div>
+                    <div>
+                        {% for item in itens %}
+                            <div class="bf-item-resumo d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">{{ item.produto.nome }}</div>
+                                    <small class="bf-categoria">{{ item.quantidade }}x R$ {{ (item.produto.valor / 100)|number_format(2, ',', '.') }}</small>
+                                </div>
+                                <span class="fw-bold bf-preco">R$ {{ (item.subtotal / 100)|number_format(2, ',', '.') }}</span>
+                            </div>
+                        {% endfor %}
                     </div>
+                </div>
 
-                    <div class="card shadow-sm mb-4">
-                        <div class="card-header bg-white fw-bold">Dados do cliente</div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label for="cliente_nome" class="form-label required">Nome completo</label>
-                                <input id="cliente_nome" type="text" name="cliente[nome]" class="form-control" required>
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label for="cliente_email" class="form-label required">E-mail</label>
-                                    <input id="cliente_email" type="email" name="cliente[email]" class="form-control" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="cliente_telefone" class="form-label required">Telefone</label>
-                                    <input id="cliente_telefone" type="text" name="cliente[telefone]" class="form-control" required>
-                                </div>
-                            </div>
+                <div class="bf-checkout-card mb-4">
+                    <div class="bf-checkout-header">Dados do cliente</div>
+                    <div class="bf-checkout-body">
+                        <div class="mb-3">
+                            <label for="cliente_nome" class="form-label required">Nome completo</label>
+                            <input id="cliente_nome" type="text" name="cliente[nome]" class="form-control" required>
                         </div>
-                    </div>
-
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-white fw-bold">Endereço de entrega</div>
-                        <div class="card-body">
-                            <div class="row g-3 mb-3">
-                                <div class="col-md-9">
-                                    <label for="endereco_logradouro" class="form-label required">Logradouro</label>
-                                    <input id="endereco_logradouro" type="text" name="endereco[logradouro]" class="form-control" required>
-                                </div>
-                                <div class="col-md-3">
-                                    <label for="endereco_numero" class="form-label required">Número</label>
-                                    <input id="endereco_numero" type="text" name="endereco[numero]" class="form-control" required>
-                                </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="cliente_email" class="form-label required">E-mail</label>
+                                <input id="cliente_email" type="email" name="cliente[email]" class="form-control" required>
                             </div>
-
-                            <div class="row g-3 mb-3">
-                                <div class="col-md-6">
-                                    <label for="endereco_complemento" class="form-label">Complemento (Opcional)</label>
-                                    <input id="endereco_complemento" type="text" name="endereco[complemento]" class="form-control">
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="endereco_bairro" class="form-label required">Bairro</label>
-                                    <input id="endereco_bairro" type="text" name="endereco[bairro]" class="form-control" required>
-                                </div>
-                            </div>
-
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label for="endereco_cidade" class="form-label required">Cidade</label>
-                                    <input id="endereco_cidade" type="text" name="endereco[cidade]" class="form-control" required>
-                                </div>
-                                <div class="col-md-2">
-                                    <label for="endereco_uf" class="form-label required">UF</label>
-                                    <input id="endereco_uf" type="text" name="endereco[uf]" maxlength="2" class="form-control" required>
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="endereco_cep" class="form-label required">CEP</label>
-                                    <input id="endereco_cep" type="text" name="endereco[cep]" class="form-control" required>
-                                </div>
+                            <div class="col-md-6">
+                                <label for="cliente_telefone" class="form-label required">Telefone</label>
+                                <input
+                                    id="cliente_telefone"
+                                    type="tel"
+                                    inputmode="numeric"
+                                    name="cliente[telefone]"
+                                    class="form-control"
+                                    placeholder="(27) 99999-9999"
+                                    maxlength="15"
+                                    pattern="^\(\d{2}\)\s\d{4,5}-\d{4}$"
+                                    title="Informe um telefone válido com DDD: (00) 00000-0000"
+                                    required
+                                >
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-lg-4">
-                    <div class="card shadow-sm">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-3">Total do pedido</h5>
-                            <p class="fs-4 fw-bold mb-4">R$ {{ (totalCentavos / 100)|number_format(2, ',', '.') }}</p>
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn text-white fw-semibold" style="background-color: #d64500;">
-                                    Confirmar pedido
-                                </button>
-                                <a href="{{ path('loja_carrinho') }}" class="btn btn-outline-secondary">Voltar ao carrinho</a>
+                <div class="bf-checkout-card mb-4">
+                    <div class="bf-checkout-header">Endereço de entrega</div>
+                    <div class="bf-checkout-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label for="endereco_cep" class="form-label required">CEP</label>
+                                <input
+                                    id="endereco_cep"
+                                    type="text"
+                                    inputmode="numeric"
+                                    name="endereco[cep]"
+                                    class="form-control"
+                                    placeholder="00000-000"
+                                    maxlength="9"
+                                    required
+                                >
+                                <small id="endereco_cep_feedback" class="form-text bf-categoria"></small>
                             </div>
+                            <div class="col-md-7">
+                                <label for="endereco_logradouro" class="form-label required">Logradouro</label>
+                                <input id="endereco_logradouro" type="text" name="endereco[logradouro]" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="endereco_numero" class="form-label required">Número</label>
+                                <input id="endereco_numero" type="number" name="endereco[numero]" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="endereco_complemento" class="form-label">Complemento (Opcional)</label>
+                                <input id="endereco_complemento" type="text" name="endereco[complemento]" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="endereco_bairro" class="form-label required">Bairro</label>
+                                <input id="endereco_bairro" type="text" name="endereco[bairro]" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-9">
+                                <label for="endereco_cidade" class="form-label required">Cidade</label>
+                                <input id="endereco_cidade" type="text" name="endereco[cidade]" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endereco_uf" class="form-label required">UF</label>
+                                <input id="endereco_uf" type="text" name="endereco[uf]" maxlength="2" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bf-checkout-card">
+                    <div class="bf-checkout-header">Forma de pagamento</div>
+                    <div class="bf-checkout-body">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="forma_pagamento" id="pgto_pix" value="pix" checked required>
+                            <label class="form-check-label" for="pgto_pix">PIX</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="forma_pagamento" id="pgto_cartao" value="cartao" required>
+                            <label class="form-check-label" for="pgto_cartao">Cartão</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="forma_pagamento" id="pgto_boleto" value="boleto" required>
+                            <label class="form-check-label" for="pgto_boleto">Boleto</label>
                         </div>
                     </div>
                 </div>
             </div>
-        </form>
-    </div>
+
+            <div class="col-lg-4">
+                <div class="bf-checkout-card p-4">
+                    <h2 class="h5 fw-bold mb-3">Total do pedido</h2>
+                    <p class="fs-4 fw-bold mb-4 bf-preco">R$ {{ (totalCentavos / 100)|number_format(2, ',', '.') }}</p>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="bf-btn-confirmar-bf">
+                            Confirmar pedido
+                        </button>
+                        <a href="{{ path('loja_carrinho') }}" class="bf-btn-voltar-bf">Voltar ao carrinho</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const telefoneInput = document.getElementById("cliente_telefone");
+
+            const formatarTelefone = (valor) => {
+                const digitos = String(valor || "")
+                    .replace(/\D/g, "")
+                    .slice(0, 11);
+
+                if (digitos.length === 0) return "";
+                if (digitos.length <= 2) return `(${digitos}`;
+                if (digitos.length <= 6)
+                    return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+                if (digitos.length <= 10) {
+                    return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+                }
+                return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7, 11)}`;
+            };
+
+            const bloquearNaoDigitos = (e) => {
+                if (e.type === "beforeinput") {
+                    if (e.data && /\D/.test(e.data)) {
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
+                const teclasControle = [
+                    "Backspace",
+                    "Delete",
+                    "Tab",
+                    "Escape",
+                    "Enter",
+                    "ArrowLeft",
+                    "ArrowRight",
+                    "ArrowUp",
+                    "ArrowDown",
+                    "Home",
+                    "End",
+                ];
+
+                if (
+                    teclasControle.includes(e.key) ||
+                    e.ctrlKey ||
+                    e.metaKey ||
+                    e.altKey
+                ) {
+                    return;
+                }
+
+                if (!/^\d$/.test(e.key)) {
+                    e.preventDefault();
+                }
+            };
+
+            if (telefoneInput) {
+                telefoneInput.addEventListener("beforeinput", bloquearNaoDigitos);
+                telefoneInput.addEventListener("keydown", bloquearNaoDigitos);
+
+                telefoneInput.addEventListener("input", (e) => {
+                    const formatado = formatarTelefone(e.target.value);
+                    if (e.target.value !== formatado) {
+                        e.target.value = formatado;
+                    }
+                });
+
+                telefoneInput.value = formatarTelefone(telefoneInput.value);
+            }
+
+            // --- 2. VIACEP: CONSULTA E PREENCHIMENTO DE ENDEREÇO ---
+            const cepInput = document.getElementById("endereco_cep");
+            const logradouroInput = document.getElementById("endereco_logradouro");
+            const numeroInput = document.getElementById("endereco_numero");
+            const bairroInput = document.getElementById("endereco_bairro");
+            const cidadeInput = document.getElementById("endereco_cidade");
+            const ufInput = document.getElementById("endereco_uf");
+            const feedbackEl = document.getElementById("endereco_cep_feedback");
+
+            const setFeedback = (msg, tipo = "muted") => {
+                if (!feedbackEl) return;
+                feedbackEl.textContent = msg;
+                feedbackEl.className = `form-text text-${tipo}`;
+            };
+
+            const limparCamposEndereco = () => {
+                if (logradouroInput) logradouroInput.value = "";
+                if (bairroInput) bairroInput.value = "";
+                if (cidadeInput) cidadeInput.value = "";
+                if (ufInput) ufInput.value = "";
+            };
+
+            const buscarCep = async () => {
+                if (!cepInput) return;
+
+                const cepDigitos = cepInput.value.replace(/\D/g, "");
+
+                if (cepDigitos.length === 0) {
+                    setFeedback("");
+                    return;
+                }
+
+                if (cepDigitos.length !== 8) {
+                    setFeedback("Digite um CEP com 8 números.", "danger");
+                    return;
+                }
+
+                cepInput.value = cepDigitos.replace(/^(\d{5})(\d{3})$/, "$1-$2");
+                setFeedback("Consultando CEP...", "muted");
+
+                try {
+                    const resp = await fetch(
+                        `https://viacep.com.br/ws/${cepDigitos}/json/`,
+                    );
+                    if (!resp.ok) {
+                        throw new Error("Falha na resposta do ViaCEP");
+                    }
+
+                    const dados = await resp.json();
+
+                    if (dados.erro) {
+                        limparCamposEndereco();
+                        setFeedback(
+                            "CEP não encontrado. Preencha o endereço manualmente.",
+                            "danger",
+                        );
+                        return;
+                    }
+
+                    if (logradouroInput && dados.logradouro) {
+                        logradouroInput.value = dados.logradouro;
+                    }
+                    if (bairroInput && dados.bairro) {
+                        bairroInput.value = dados.bairro;
+                    }
+                    if (cidadeInput && dados.localidade) {
+                        cidadeInput.value = dados.localidade;
+                    }
+                    if (ufInput && dados.uf) {
+                        ufInput.value = dados.uf.toUpperCase();
+                    }
+
+                    setFeedback("Endereço preenchido automaticamente.", "success");
+
+                    if (numeroInput && !numeroInput.value) {
+                        numeroInput.focus();
+                    }
+                } catch (err) {
+                    setFeedback(
+                        "Não foi possível consultar o CEP agora. Preencha manualmente.",
+                        "danger",
+                    );
+                }
+            };
+
+            if (cepInput) {
+                cepInput.addEventListener("beforeinput", bloquearNaoDigitos);
+                cepInput.addEventListener("keydown", bloquearNaoDigitos);
+                cepInput.addEventListener("blur", buscarCep);
+
+                cepInput.addEventListener("input", () => {
+                    const digitos = cepInput.value.replace(/\D/g, "").slice(0, 8);
+                    cepInput.value =
+                        digitos.length > 5
+                            ? digitos.replace(/^(\d{5})(\d{1,3})$/, "$1-$2")
+                            : digitos;
+
+                    if (digitos.length === 8) {
+                        buscarCep();
+                    }
+                });
+            }
+        });
+    </script>
 {% endblock %}

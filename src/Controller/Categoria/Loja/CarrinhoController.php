@@ -15,10 +15,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/carrinho')]
 final class CarrinhoController extends AbstractController
 {
-    #[Route('', name: 'loja_carrinho', methods: ['GET'])]
+    #[Route('/carrinho', name: 'loja_carrinho', methods: ['GET'])]
     public function index(SessionInterface $session, ProdutoRepository $produtoRepository): Response
     {
         $carrinho = $session->get('carrinho', []);
@@ -48,7 +47,7 @@ final class CarrinhoController extends AbstractController
         ]);
     }
 
-    #[Route('/adicionar/{id}', name: 'loja_carrinho_adicionar', methods: ['POST'])]
+    #[Route('/carrinho/adicionar/{id}', name: 'loja_carrinho_adicionar', methods: ['POST'])]
     public function adicionar(Produto $produto, Request $request, SessionInterface $session): Response
     {
         $token = (string) $request->request->get('_token');
@@ -79,7 +78,7 @@ final class CarrinhoController extends AbstractController
         return $this->redirectToRoute('loja_carrinho');
     }
 
-    #[Route('/remover/{id}', name: 'loja_carrinho_remover', methods: ['POST'])]
+    #[Route('/carrinho/remover/{id}', name: 'loja_carrinho_remover', methods: ['POST'])]
     public function remover(Produto $produto, Request $request, SessionInterface $session): Response
     {
         if (!$this->isCsrfTokenValid('remover_carrinho' . $produto->getId(), $request->request->get('_token'))) {
@@ -101,7 +100,7 @@ final class CarrinhoController extends AbstractController
         return $this->redirectToRoute('loja_carrinho');
     }
 
-    #[Route('/excluir/{id}', name: 'loja_carrinho_excluir', methods: ['POST'])]
+    #[Route('/carrinho/excluir/{id}', name: 'loja_carrinho_excluir', methods: ['POST'])]
     public function excluir(Produto $produto, Request $request, SessionInterface $session): Response
     {
         if (!$this->isCsrfTokenValid('excluir_carrinho' . $produto->getId(), $request->request->get('_token'))) {
@@ -115,7 +114,7 @@ final class CarrinhoController extends AbstractController
         return $this->redirectToRoute('loja_carrinho');
     }
 
-    #[Route('/checkout', name: 'loja_checkout', methods: ['GET'])]
+    #[Route('/carrinho/checkout', name: 'loja_checkout', methods: ['GET'])]
     public function checkout(Request $request, SessionInterface $session, ProdutoRepository $produtoRepository): Response
     {
         $idsSelecionados = array_map('intval', $request->query->all('itens_selecionados'));
@@ -163,7 +162,7 @@ final class CarrinhoController extends AbstractController
         ]);
     }
 
-    #[Route('/checkout', name: 'loja_carrinho_finalizar', methods: ['POST'])]
+    #[Route('/carrinho/checkout', name: 'loja_carrinho_finalizar', methods: ['POST'])]
     public function finalizar(
         Request $request,
         SessionInterface $session,
@@ -185,6 +184,7 @@ final class CarrinhoController extends AbstractController
 
         $dadosCliente = $request->request->all('cliente');
         $dadosEndereco = $request->request->all('endereco');
+        $formaPagamento = trim((string) $request->request->get('forma_pagamento', 'pix'));
 
         $nome = trim((string) ($dadosCliente['nome'] ?? ''));
         $email = trim((string) ($dadosCliente['email'] ?? ''));
@@ -204,7 +204,12 @@ final class CarrinhoController extends AbstractController
             $cidade === '' || $uf === '' || $cep === ''
         ) {
             $this->addFlash('danger', 'Preencha todos os campos obrigatórios de cliente e endereço.');
-            return $this->redirectToRoute('loja_checkout');
+            return $this->redirectToRoute('loja_checkout', ['itens_selecionados' => $checkoutIds]);
+        }
+
+        if (!in_array($formaPagamento, ['pix', 'cartao', 'boleto'], true)) {
+            $this->addFlash('danger', 'Selecione uma forma de pagamento válida (PIX, Cartão ou Boleto).');
+            return $this->redirectToRoute('loja_checkout', ['itens_selecionados' => $checkoutIds]);
         }
 
         $entityManager->beginTransaction();
@@ -229,6 +234,7 @@ final class CarrinhoController extends AbstractController
             $pedido = (new Pedido())
                 ->setCliente($cliente)
                 ->setEnderecoEntrega($endereco)
+                ->setFormaPagamento($formaPagamento)
                 ->setStatus('confirmado');
 
             $itensProcessados = 0;
@@ -255,6 +261,7 @@ final class CarrinhoController extends AbstractController
 
                 $itemPedido = (new ItemPedido())
                     ->setProduto($produto)
+                    ->setProdutoNome((string) $produto->getNome())
                     ->setQuantidade($qtdFinal)
                     ->setPrecoUnitarioCentavos((int) $produto->getValor());
 
@@ -280,12 +287,19 @@ final class CarrinhoController extends AbstractController
             $session->set('carrinho', $carrinho);
             $session->remove('checkout_ids');
 
-            $this->addFlash('success', sprintf('Pedido #%d confirmado com sucesso!', $pedido->getId()));
-            return $this->redirectToRoute('loja_carrinho');
+            return $this->redirectToRoute('loja_pedido_confirmacao', ['id' => $pedido->getId()]);
         } catch (\Throwable $e) {
             $entityManager->rollback();
             $this->addFlash('danger', 'Não foi possível concluir o pedido agora.');
             return $this->redirectToRoute('loja_carrinho');
         }
+    }
+
+    #[Route('/pedido/{id}/confirmacao', name: 'loja_pedido_confirmacao', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function confirmacao(Pedido $pedido): Response
+    {
+        return $this->render('loja/carrinho/confirmacao.html.twig', [
+            'pedido' => $pedido,
+        ]);
     }
 }

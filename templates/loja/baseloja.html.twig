@@ -1,209 +1,392 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Loja{% endblock %} — {{ nome_loja|default('ByteForge') }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logotipo.svg') }}">
-    {% block stylesheets %}
-        {% block importmap %}{{ importmap('app') }}{% endblock %}
-    {% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ nome_loja|default('ByteForge') }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     <style>
         :root {
-            --cor-tema: {{ cor_tema|default('#d64806') }};
-            --cor-tema-hover: #9a3412;
-        }
-
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
+            --bf-bg-dark: #1C1917;
+            --bf-surface-stone: #2E2A27;
+            --bf-border-bronze: #8C6239;
+            --bf-accent-ember: #C85A17;
+            --bf-accent-ember-hover: #E06D22;
+            --bf-accent-orange-bright: #F07D2E;
+            --bf-text-main: #FFFDF9;
+            --bf-text-muted: #D4C5B0;
+            --bf-title-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
         }
 
         body {
-            margin: 0;
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #f8fafc;
-            color: #0f172a;
+            background-color: var(--bf-bg-dark);
+            background-image:
+                linear-gradient(
+                    to bottom,
+                    rgba(18, 15, 13, 0.38) 0%,
+                    rgba(18, 15, 13, 0.22) 50%,
+                    rgba(18, 15, 13, 0.52) 100%
+                ),
+                url("{{ asset('images/byteforge/bg-portal.jpg') }}");
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+            color: var(--bf-text-main);
+            font-family: 'Lora', serif;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
         }
 
-        .container-loja {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 1rem;
+        h1, h2, h3, h4, h5, h6, .navbar-brand {
+            font-family: 'Cinzel', serif;
+            color: var(--bf-text-main) !important;
+            text-shadow: var(--bf-title-shadow);
         }
 
-        /* Cabeçalho */
-        .topo-loja {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 0.9rem 0;
+        .bf-navbar-wrap {
+            padding-top: 14px;
+            margin-bottom: 24px;
         }
 
-        .topo-loja-inner {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
+        .bf-navbar {
+            background-color: rgba(26, 22, 19, 0.92);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            padding: 10px 16px;
         }
 
-        .marca-loja {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.65rem;
+        .bf-nav-pill {
+            font-family: 'Cinzel', serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: var(--bf-text-main);
             text-decoration: none;
-            color: #0f172a;
-            font-weight: 700;
-            font-size: 1.15rem;
+            padding: 5px 14px;
+            border-radius: 4px;
+            background-color: rgba(46, 42, 39, 0.85);
+            border: 1px solid rgba(140, 98, 57, 0.65);
+            transition: all 0.18s ease;
         }
 
-        .marca-badge {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: var(--cor-tema);
-            color: #ffffff;
+        .bf-nav-pill:hover {
+            color: var(--bf-text-main);
+            border-color: var(--bf-accent-orange-bright);
+            background-color: rgba(62, 55, 49, 0.95);
+        }
+
+        .bf-nav-pill.active {
+            background-color: var(--bf-accent-ember);
+            border-color: var(--bf-accent-orange-bright);
+            color: var(--bf-text-main);
+        }
+
+        .bf-btn-carrinho,
+        .btn-carrinho {
+            background-color: var(--bf-accent-ember);
+            border: 1px solid var(--bf-border-bronze);
+            color: #FFFDF9 !important;
+            font-family: 'Cinzel', serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 7px 16px;
+            border-radius: 4px;
+            text-decoration: none;
             display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.18s ease;
+        }
+
+        .bf-btn-carrinho:hover,
+        .btn-carrinho:hover {
+            background-color: var(--bf-accent-ember-hover);
+            border-color: var(--bf-accent-orange-bright);
+            color: #FFFDF9 !important;
+        }
+
+        .bf-hero-titulo {
+            font-size: clamp(2.1rem, 3.8vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--bf-text-main) !important;
+            text-shadow: var(--bf-title-shadow);
+            margin-bottom: 2px;
+        }
+
+        .bf-hero-subtitulo {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--bf-text-main) !important;
+            text-shadow: var(--bf-title-shadow);
+            margin-bottom: 0;
+        }
+
+        .bf-categoria {
+            color: var(--bf-text-muted) !important;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .bf-preco {
+            font-family: 'Cinzel', serif;
+            color: var(--bf-accent-orange-bright) !important;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .bf-vitrine-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .bf-vitrine-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .bf-vitrine-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .bf-card {
+            position: relative;
+            background-color: rgba(28, 25, 23, 0.88);
+            background-image: url("{{ asset('images/byteforge/card-forja.jpg') }}");
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+            border-radius: 4px;
+            padding: 26px 24px 24px;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: var(--bf-text-main) !important;
+            transition: transform 0.2s ease;
+        }
+
+        .bf-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .bf-card-midia {
+            height: 175px;
+            width: 100%;
+            display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
-            font-weight: 800;
-            letter-spacing: 0.03em;
+            margin-bottom: 14px;
         }
 
-        .menu-categorias {
+        .bf-card-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 3px;
+        }
+
+        .bf-sem-imagem {
+            width: 100%;
+            height: 100%;
+            color: var(--bf-text-muted);
+            font-size: 0.9rem;
+        }
+
+        .bf-card-body {
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem;
-        }
-
-        .menu-categorias a {
-            text-decoration: none;
-            color: #475569;
-            padding: 0.4rem 0.75rem;
-            border-radius: 6px;
-            font-size: 0.92rem;
-            font-weight: 500;
-            transition: background 0.15s, color 0.15s;
-        }
-
-        .menu-categorias a:hover,
-        .menu-categorias a.ativo {
-            background: var(--cor-tema);
-            color: #ffffff;
-        }
-
-        .btn-carrinho {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            text-decoration: none;
-            background: var(--cor-tema);
-            color: #ffffff;
-            padding: 0.5rem 0.95rem;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            transition: background 0.15s;
-        }
-
-        .btn-carrinho:hover {
-            background: var(--cor-tema-hover);
-        }
-
-        .carrinho-contador {
-            background: rgba(255, 255, 255, 0.22);
-            padding: 0.1rem 0.45rem;
-            border-radius: 999px;
-            font-size: 0.8rem;
-        }
-
-        /* Conteúdo principal */
-        .main-loja {
+            flex-direction: column;
+            justify-content: flex-end;
             flex: 1;
-            padding: 2rem 0 3rem;
         }
 
-        .flash-msg {
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
-            background: #e0f2fe;
-            color: #0c4a6e;
-            margin-bottom: 1rem;
+        .bf-card-titulo {
+            font-family: 'Lora', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 4px;
         }
 
-        /* Rodapé */
-        .rodape-loja {
-            background: #ffffff;
-            border-top: 1px solid #e2e8f0;
-            padding: 1.25rem 0;
-            color: #64748b;
-            font-size: 0.88rem;
+        .bf-card-body a {
+            color: var(--bf-text-main);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+            transition: color 0.18s ease;
         }
 
-        .rodape-loja-inner {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 0.5rem;
+        .bf-card:hover .bf-card-body a,
+        .bf-card-body a:hover,
+        .bf-card.is-selected .bf-card-body a {
+            color: var(--bf-accent-orange-bright);
+        }
+
+        /* Garante cor clara e contraste nos dados do pedido, cartões escuros e tabelas */
+        main .bf-card p,
+        main .bf-card span:not(.badge),
+        main .bf-card strong,
+        main .bf-card b,
+        main .bf-card small,
+        main .bf-card li,
+        main .bf-card dd,
+        main .bf-card dt,
+        main .card,
+        main .card-body,
+        main .list-group-item,
+        main .table,
+        main .table th,
+        main .table td {
+            color: var(--bf-text-main) !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        main .bf-card .bf-categoria,
+        main .text-muted,
+        main .text-secondary,
+        main .text-black-50,
+        main .text-dark {
+            color: var(--bf-text-muted) !important;
+        }
+
+        main .card,
+        main .list-group-item {
+            background-color: rgba(28, 25, 23, 0.85);
+            border-color: rgba(140, 98, 57, 0.45);
+        }
+
+        .bf-footer {
+            margin-top: auto;
+            background-color: rgba(20, 17, 15, 0.92);
+            border-top: 1px solid rgba(140, 98, 57, 0.5);
+            color: var(--bf-text-muted);
+            font-size: 0.85rem;
+            padding: 12px 0;
         }
     </style>
-    {% block extra_styles %}{% endblock %}
-</head>
-<body>
-    {% set carrinho = app.session.get('carrinho', []) %}
-    {% set total_itens_carrinho = carrinho|reduce((carry, qtd) => carry + qtd, 0) %}
+{% endblock %}
 
-    <header class="topo-loja">
-        <div class="container-loja topo-loja-inner">
-            <a href="{{ path('loja_vitrine') }}" class="marca-loja">
-                <span class="marca-badge">BF</span>
-                <span>{{ nome_loja|default('ByteForge') }}</span>
-            </a>
+{% block body %}
+    <header class="bf-navbar-wrap">
+        <div class="container">
+            <div class="bf-navbar d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <a href="{{ path('loja_vitrine') }}" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none m-0">
+                    <img src="{{ asset('images/byteforge/logo-bigorna.png') }}" alt="ByteForge" style="height: 30px; width: auto;" onerror="this.style.display='none'">
+                    <span class="fw-semibold fs-6">ByteForge</span>
+                </a>
 
-            <nav class="menu-categorias" aria-label="Categorias">
-                {% set atual = categoriaAtual|default(null) %}
-
-                <a href="{{ path('loja_vitrine') }}"{% if atual is null %} class="ativo"{% endif %}>Todas</a>
-
-                {% for categoria in categorias|default([]) %}
-                    <a href="{{ path('loja_vitrine', {categoria: categoria.id}) }}"{% if atual and atual.id == categoria.id %} class="ativo"{% endif %}>
-                        {{ categoria.nome }}
+                <nav class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="{{ path('loja_vitrine') }}" class="bf-nav-pill {{ categoriaAtual is defined and categoriaAtual is null ? 'active' : '' }}">
+                        Todas
                     </a>
-                {% endfor %}
-            </nav>
+                    {% if categorias is defined %}
+                        {% for cat in categorias %}
+                            <a
+                                href="{{ path('loja_vitrine', {categoria: cat.id}) }}"
+                                class="bf-nav-pill {{ categoriaAtual is defined and categoriaAtual and categoriaAtual.id == cat.id ? 'active' : '' }}"
+                            >
+                                {{ cat.nome }}
+                            </a>
+                        {% endfor %}
+                    {% endif %}
+                </nav>
 
-            <a href="{{ path('loja_carrinho')}}" class="btn-carrinho">
-                <span>Carrinho</span>
-                <span class="carrinho-contador">{{ total_itens_carrinho }}</span>
-            </a>
+                {% set carrinho_sessao = app.session.get('carrinho', {}) %}
+                {% set qtd_carrinho = 0 %}
+                {% for qtd in carrinho_sessao %}
+                    {% set qtd_carrinho = qtd_carrinho + qtd %}
+                {% endfor %}
+
+                <a href="{{ path('loja_carrinho') }}" class="bf-btn-carrinho">
+                    <span>Carrinho</span>
+                    <span class="badge bg-secondary text-light rounded-pill">{{ qtd_carrinho }}</span>
+                </a>
+            </div>
         </div>
     </header>
 
-    <main class="main-loja">
-        <div class="container-loja">
-            {% for label, messages in app.flashes %}
-                {% for message in messages %}
-                    <div class="flash-msg flash-{{ label }}">{{ message }}</div>
-                {% endfor %}
+    <main class="container pb-5">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
             {% endfor %}
+        {% endfor %}
 
-            {% block conteudo_loja %}{% endblock %}
-        </div>
+        {% block conteudo_loja %}{% endblock %}
     </main>
 
-    <footer class="rodape-loja">
-        <div class="container-loja rodape-loja-inner">
-            <span><strong>{{ nome_loja|default('ByteForge') }}</strong> — Forje seu desempenho</span>
+    <footer class="bf-footer">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>ByteForge — Forje seu desempenho</span>
             <span>Dupla: Mateus Giacomin e Lorenzo</span>
         </div>
     </footer>
+{% endblock %}
 
-    {% block javascripts %}{% endblock %}
-</body>
-</html>
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        (() => {
+            if (window.__bfQtyHandlerAttached) return;
+            window.__bfQtyHandlerAttached = true;
+
+            document.addEventListener("click", (event) => {
+                const btn = event.target.closest("button, a, [role='button']");
+                if (!btn) return;
+
+                const texto = (btn.textContent || "").trim();
+                const acao =
+                    btn.dataset.action ||
+                    btn.getAttribute("data-qty-action") ||
+                    (texto === "+" ? "plus" : texto === "-" ? "minus" : null);
+
+                if (!acao) return;
+
+                const container =
+                    btn.closest(
+                        ".input-group, .bf-qtd-box, .quantidade-box, form, .card-body, div",
+                    ) || document;
+
+                const input = container.querySelector(
+                    "input[type='number'], input[name*='quantidade' i], input[id*='quantidade' i]",
+                );
+
+                if (!input) return;
+
+                event.preventDefault();
+
+                const step = parseInt(input.step || "1", 10) || 1;
+                const min = input.min !== "" ? parseInt(input.min, 10) : 1;
+                const maxAttr = input.max !== "" ? input.max : input.dataset.max;
+                const max = maxAttr ? parseInt(maxAttr, 10) : Infinity;
+
+                let atual = parseInt(input.value || "1", 10);
+                if (Number.isNaN(atual)) atual = min;
+
+                if (acao === "plus" || acao === "increment" || acao === "increase") {
+                    atual = Math.min(max, atual + step);
+                } else if (
+                    acao === "minus" ||
+                    acao === "decrement" ||
+                    acao === "decrease"
+                ) {
+                    atual = Math.max(min, atual - step);
+                }
+
+                input.value = String(atual);
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+        })();
+    </script>
+{% endblock %}

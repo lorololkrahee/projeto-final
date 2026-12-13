@@ -1,35 +1,47 @@
 {% extends 'loja/baseloja.html.twig' %}
 
-{% block title %}{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine' }}{% endblock %}
+{% block title %}{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine' }} — ByteForge{% endblock %}
 
 {% block conteudo_loja %}
-    <h1>{{ categoriaAtual ? categoriaAtual.nome : 'ByteForge' }}</h1>
+    <div class="mb-4">
+        <h1 class="bf-hero-titulo">{{ categoriaAtual ? categoriaAtual.nome : 'ByteForge' }}</h1>
+        {% if categoriaAtual is null %}
+            <p class="bf-hero-subtitulo">FORJE SEU DESEMPENHO</p>
+        {% endif %}
+    </div>
 
     {% if produtos is empty %}
-        <p>Nenhum produto {{ categoriaAtual ? 'nesta categoria' : 'disponível no momento' }}.</p>
+        <p class="bf-categoria">Nenhum produto {{ categoriaAtual ? 'nesta categoria' : 'disponível no momento' }}.</p>
     {% else %}
-        <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="bf-vitrine-grid">
             {% for produto in produtos %}
-                <div class="col">
-                    <div class="card h-100">
+                <article class="bf-card">
+                    <div class="bf-card-midia">
                         {% if produto.imagem %}
-                            <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}"
-                                 class="card-img-top" alt="{{ produto.nome }}"
-                                 style="height: 220px; object-fit: contain;">
+                            <img
+                                src="{{ asset('uploads/produtos/' ~ produto.imagem) }}"
+                                class="bf-card-img"
+                                alt="{{ produto.nome }}"
+                            >
                         {% else %}
-                            <div class="d-flex align-items-center justify-content-center bg-light text-muted"
-                                 style="height: 220px;">Sem imagem</div>
+                            <div class="d-flex align-items-center justify-content-center bf-sem-imagem">Sem imagem</div>
                         {% endif %}
-
-                        <div class="card-body">
-                            <h5 class="card-title"><a href="{{ path('loja_produto', {id: produto.id}) }}" class="stretched-link text-decoration-none text-reset">{{ produto.nome }}</a></h5>
-                            <p class="text-muted small mb-1">{{ produto.categoria.nome }}</p>
-                            <p class="fw-bold fs-5 mb-0">
-                                R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}
-                            </p>
-                        </div>
                     </div>
-                </div>
+
+                    <div class="bf-card-body">
+                        <div>
+                            <h5 class="bf-card-titulo">
+                                <a href="{{ path('loja_produto', {id: produto.id}) }}" class="stretched-link text-decoration-none">
+                                    {{ produto.nome }}
+                                </a>
+                            </h5>
+                            <p class="bf-categoria small mb-2">{{ produto.categoria.nome }}</p>
+                        </div>
+                        <p class="bf-preco fw-bold fs-5 mb-0">
+                            R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}
+                        </p>
+                    </div>
+                </article>
             {% endfor %}
         </div>
     {% endif %}

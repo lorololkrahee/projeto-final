@@ -1,9 +1,102 @@
 {% extends 'loja/baseloja.html.twig' %}
 
-{% block title %}Carrinho{% endblock %}
+{% block title %}Carrinho — {{ nome_loja|default('ByteForge') }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .bf-painel-forja {
+            background-color: rgba(46, 42, 39, 0.94);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+            color: var(--bf-text-main);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .bf-painel-cabecalho {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(140, 98, 57, 0.5);
+            background-color: rgba(28, 25, 23, 0.72);
+        }
+        .bf-item-linha {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(140, 98, 57, 0.32);
+        }
+        .bf-item-linha:last-child {
+            border-bottom: 0;
+        }
+        .bf-check-bronze {
+            background-color: rgba(28, 25, 23, 0.88);
+            border-color: var(--bf-border-bronze);
+        }
+        .bf-check-bronze:checked {
+            background-color: var(--bf-accent-ember);
+            border-color: var(--bf-border-bronze);
+        }
+        .bf-step-grupo {
+            display: inline-flex;
+            align-items: center;
+            background-color: rgba(28, 25, 23, 0.9);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+        }
+        .bf-step-btn {
+            background: transparent;
+            border: 0;
+            color: var(--bf-text-main);
+            padding: 4px 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bf-step-btn:hover:not(:disabled) {
+            color: #e06d22;
+        }
+        .bf-step-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .bf-btn-primario-bf {
+            background-color: var(--bf-accent-ember);
+            border: 1px solid var(--bf-border-bronze);
+            color: #fffdf9;
+            font-family: "Cinzel", serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+        }
+        .bf-btn-primario-bf:hover:not(:disabled) {
+            background-color: var(--bf-accent-ember-hover);
+            color: #fffdf9;
+        }
+        .bf-btn-primario-bf:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .bf-btn-secundario-bf {
+            background-color: rgba(28, 25, 23, 0.82);
+            border: 1px solid var(--bf-border-bronze);
+            color: var(--bf-text-main);
+            font-family: "Cinzel", serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+        .bf-btn-secundario-bf:hover {
+            background-color: rgba(46, 42, 39, 0.98);
+            color: #fffdf9;
+        }
+    </style>
+{% endblock %}
 
 {% block conteudo_loja %}
-
     {% set total_itens = 0 %}
     {% set valor_total_centavos = 0 %}
     {% for item in produtos %}
@@ -11,117 +104,113 @@
         {% set valor_total_centavos = valor_total_centavos + (item.produto.valor * item.quantidade) %}
     {% endfor %}
 
-    <div class="container py-4">
+    <h1 class="mb-4">Meu carrinho</h1>
 
-        <h1 class="mb-4">Meu carrinho</h1>
-
-        {% if produtos is empty %}
-            <div class="alert alert-info">
-                Seu carrinho está vazio.
-            </div>
-        {% else %}
-            <div class="row g-4 align-items-start">
-                <div class="col-lg-8">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-white py-3 px-4 d-flex align-items-center">
-                            <div class="form-check m-0">
-                                <input class="form-check-input" type="checkbox" id="selecionar-todos" checked>
-                                <label class="form-check-label fw-semibold" for="selecionar-todos">
-                                    Selecionar todos os itens
-                                </label>
-                            </div>
+    {% if produtos is empty %}
+        <div class="bf-painel-forja p-4">
+            <p class="mb-3 bf-categoria">Seu carrinho está vazio.</p>
+            <a href="{{ path('loja_vitrine') }}" class="bf-btn-primario-bf d-inline-block">Explorar vitrine</a>
+        </div>
+    {% else %}
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <div class="bf-painel-forja overflow-hidden">
+                    <div class="bf-painel-cabecalho d-flex align-items-center">
+                        <div class="form-check m-0">
+                            <input class="form-check-input bf-check-bronze" type="checkbox" id="selecionar-todos" checked>
+                            <label class="form-check-label fw-semibold" for="selecionar-todos">
+                                Selecionar todos os itens
+                            </label>
                         </div>
+                    </div>
 
-                        <div class="list-group list-group-flush">
-                            {% for item in produtos %}
-                                {% set produto = item.produto %}
-                                {% set subtotal_centavos = produto.valor * item.quantidade %}
-                                <div
-                                    class="list-group-item py-3 px-4 item-carrinho-row"
-                                    data-subtotal="{{ subtotal_centavos }}"
-                                    data-quantidade="{{ item.quantidade }}"
-                                >
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="form-check m-0">
-                                                <input
-                                                    class="form-check-input item-selecionado"
-                                                    type="checkbox"
-                                                    name="itens_selecionados[]"
-                                                    value="{{ produto.id }}"
-                                                    form="form-checkout"
-                                                    aria-label="Selecionar {{ produto.nome }}"
-                                                    checked
-                                                >
-                                            </div>
-
-                                            {% if produto.imagem %}
-                                                <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" class="rounded border bg-light" alt="{{ produto.nome }}" style="width: 72px; height: 72px; object-fit: contain;">
-                                            {% else %}
-                                                <div class="d-flex align-items-center justify-content-center bg-light text-muted rounded border small" style="width: 72px; height: 72px;">Sem foto</div>
-                                            {% endif %}
-
-                                            <div>
-                                                <div class="fw-semibold">{{ produto.nome }}</div>
-                                                <div class="text-muted small">
-                                                    R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }} cada · {{ produto.quantidade }} em estoque
-                                                </div>
-                                            </div>
+                    <div>
+                        {% for item in produtos %}
+                            {% set produto = item.produto %}
+                            {% set subtotal_centavos = produto.valor * item.quantidade %}
+                            <div
+                                class="bf-item-linha item-carrinho-row"
+                                data-subtotal="{{ subtotal_centavos }}"
+                                data-quantidade="{{ item.quantidade }}"
+                            >
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="form-check m-0">
+                                            <input
+                                                class="form-check-input bf-check-bronze item-selecionado"
+                                                type="checkbox"
+                                                name="itens_selecionados[]"
+                                                value="{{ produto.id }}"
+                                                form="form-checkout"
+                                                aria-label="Selecionar {{ produto.nome }}"
+                                                checked
+                                            >
                                         </div>
-
-                                        <div class="d-flex align-items-center gap-3 ms-auto">
-                                            <div class="d-inline-flex align-items-center border rounded">
-                                                <form method="POST" action="{{ path('loja_carrinho_remover', {id: produto.id}) }}" class="m-0">
-                                                    <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
-                                                    <button type="submit" class="btn btn-link text-dark text-decoration-none px-2 py-1">−</button>
-                                                </form>
-                                                <span class="px-2 small fw-semibold">{{ item.quantidade }}</span>
-                                                <form method="POST" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="m-0">
-                                                    <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
-                                                    <button type="submit" class="btn btn-link text-dark text-decoration-none px-2 py-1" {% if item.quantidade >= produto.quantidade %}disabled{% endif %}>+</button>
-                                                </form>
+                                        {% if produto.imagem %}
+                                            <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" class="rounded" alt="{{ produto.nome }}" style="width: 72px; height: 72px; object-fit: contain; background-color: rgba(28,25,23,0.85); border: 1px solid var(--bf-border-bronze); padding: 4px;">
+                                        {% else %}
+                                            <div class="d-flex align-items-center justify-content-center rounded small bf-categoria" style="width: 72px; height: 72px; background-color: rgba(28,25,23,0.85); border: 1px solid var(--bf-border-bronze);">Sem foto</div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-semibold">{{ produto.nome }}</div>
+                                            <div class="bf-categoria small">
+                                                R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }} cada · {{ produto.quantidade }} em estoque
                                             </div>
-
-                                            <div class="fw-bold text-nowrap" style="min-width: 85px; text-align: right;">
-                                                R$ {{ (subtotal_centavos / 100)|number_format(2, ',', '.') }}
-                                            </div>
-
-                                            <form method="POST" action="{{ path('loja_carrinho_excluir', {id: produto.id}) }}" class="m-0">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('excluir_carrinho' ~ produto.id) }}">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remover item">🗑</button>
-                                            </form>
                                         </div>
                                     </div>
+
+                                    <div class="d-flex align-items-center gap-3 ms-auto">
+                                        <div class="bf-step-grupo">
+                                            <form method="POST" action="{{ path('loja_carrinho_remover', {id: produto.id}) }}" class="m-0">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
+                                                <button type="submit" class="bf-step-btn" title="Diminuir quantidade">−</button>
+                                            </form>
+                                            <span class="px-2 small fw-semibold">{{ item.quantidade }}</span>
+                                            <form method="POST" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="m-0">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
+                                                <button type="submit" class="bf-step-btn" title="Aumentar quantidade" {% if item.quantidade >= produto.quantidade %}disabled{% endif %}>+</button>
+                                            </form>
+                                        </div>
+
+                                        <div class="fw-bold text-nowrap bf-preco" style="min-width: 95px; text-align: right;">
+                                            R$ {{ (subtotal_centavos / 100)|number_format(2, ',', '.') }}
+                                        </div>
+
+                                        <form method="POST" action="{{ path('loja_carrinho_excluir', {id: produto.id}) }}" class="m-0">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('excluir_carrinho' ~ produto.id) }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Remover item">🗑</button>
+                                        </form>
+                                    </div>
                                 </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4">
-                    <div class="card shadow-sm">
-                        <div class="card-body p-4">
-                            <h5 class="card-title fw-bold mb-3">Resumo</h5>
-                            <div class="d-flex justify-content-between small text-muted pb-3 mb-3 border-bottom">
-                                <span id="resumo-qtd-itens">{{ total_itens }} {{ total_itens == 1 ? 'item selecionado' : 'itens selecionados' }}</span>
-                                <span id="resumo-subtotal">R$ {{ (valor_total_centavos / 100)|number_format(2, ',', '.') }}</span>
                             </div>
-                            <div class="d-flex justify-content-between align-items-baseline mb-4">
-                                <span class="fw-bold fs-5">Total</span>
-                                <span class="fw-bold fs-4" id="resumo-total">R$ {{ (valor_total_centavos / 100)|number_format(2, ',', '.') }}</span>
-                            </div>
-
-                            <form id="form-checkout" method="GET" action="{{ path('loja_checkout') }}" class="d-grid gap-2">
-                                <button type="submit" id="btn-checkout" class="btn text-white fw-semibold" style="background-color: #d64500; border-color: #d64500;">Ir para o checkout</button>
-                                <a href="{{ path('loja_vitrine') }}" class="btn btn-outline-secondary">Continuar comprando</a>
-                            </form>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
-        {% endif %}
-    </div>
 
+            <div class="col-lg-4">
+                <div class="bf-painel-forja p-4">
+                    <h2 class="h5 fw-bold mb-3">Resumo</h2>
+                    <div class="d-flex justify-content-between small bf-categoria pb-3 mb-3" style="border-bottom: 1px solid rgba(140, 98, 57, 0.45);">
+                        <span id="resumo-qtd-itens">{{ total_itens }} {{ total_itens == 1 ? 'item selecionado' : 'itens selecionados' }}</span>
+                        <span id="resumo-subtotal">R$ {{ (valor_total_centavos / 100)|number_format(2, ',', '.') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fw-bold fs-5">Total</span>
+                        <span class="fw-bold fs-4 bf-preco" id="resumo-total">R$ {{ (valor_total_centavos / 100)|number_format(2, ',', '.') }}</span>
+                    </div>
+                    <form id="form-checkout" method="GET" action="{{ path('loja_checkout') }}" class="d-grid gap-2">
+                        <button type="submit" id="btn-checkout" class="bf-btn-primario-bf">Ir para o checkout</button>
+                        <a href="{{ path('loja_vitrine') }}" class="bf-btn-secundario-bf">Continuar comprando</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const checkTodos = document.getElementById("selecionar-todos");
