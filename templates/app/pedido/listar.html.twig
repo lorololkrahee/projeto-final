@@ -48,8 +48,7 @@
                                 </td>
                                 <td class="text-end">
                                     
-                                    <span class="text-muted small">Detalhes em breve</span>
-                                </td>
+                                    <a href="{{ path('detalhe_pedido', {id: pedido.id}) }}" class="btn btn-sm btn-outline-primary">Ver detalhes</a>                                </td>
                             </tr>
                         {% else %}
                             <tr>

@@ -1,0 +1,85 @@
+{% extends 'app/base.html.twig' %}
+
+{% block title %}Pedido #{{ pedido.id }} — Painel{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Pedido #{{ pedido.id }}</h1>
+        <a href="{{ path('listar_pedidos') }}" class="btn btn-outline-secondary">Voltar para Pedidos</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Cliente</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Nome:</strong> {{ pedido.cliente ? pedido.cliente.nome : '-' }}</p>
+                    <p class="mb-1"><strong>E-mail:</strong> {{ pedido.cliente ? pedido.cliente.email : '-' }}</p>
+                    <p class="mb-0"><strong>Telefone:</strong> {{ pedido.cliente ? pedido.cliente.telefone : '-' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Endereço de Entrega</div>
+                <div class="card-body">
+                    {% if pedido.enderecoEntrega %}
+                        <p class="mb-1">{{ pedido.enderecoEntrega.logradouro }}, {{ pedido.enderecoEntrega.numero }}</p>
+                        {% if pedido.enderecoEntrega.complemento %}
+                            <p class="mb-1">{{ pedido.enderecoEntrega.complemento }}</p>
+                        {% endif %}
+                        <p class="mb-1">{{ pedido.enderecoEntrega.bairro }} — {{ pedido.enderecoEntrega.cidade }}/{{ pedido.enderecoEntrega.uf }}</p>
+                        <p class="mb-0"><strong>CEP:</strong> {{ pedido.enderecoEntrega.cep }}</p>
+                    {% else %}
+                        <p class="mb-0 text-muted">-</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Resumo do Pedido</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Data:</strong> {{ pedido.criadoEm|date('d/m/Y H:i') }}</p>
+                    <p class="mb-1"><strong>Pagamento:</strong> {{ pedido.formaPagamento ? pedido.formaPagamento|upper : '-' }}</p>
+                    <p class="mb-1"><strong>Status:</strong> {{ pedido.status|capitalize }}</p>
+                    <p class="mb-0"><strong>Total:</strong> R$ {{ ((pedido.totalCentavos ?? 0) / 100)|number_format(2, ',', '.') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header fw-bold">Itens do Pedido</div>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th class="text-center">Quantidade</th>
+                        <th class="text-end">Valor Unitário</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pedido.itens %}
+                        <tr>
+                            <td>{{ item.produtoNome ?: (item.produto ? item.produto.nome : 'Produto removido') }}</td>
+                            <td class="text-center">{{ item.quantidade }}</td>
+                            <td class="text-end">R$ {{ (item.precoUnitarioCentavos / 100)|number_format(2, ',', '.') }}</td>
+                            <td class="text-end">R$ {{ ((item.precoUnitarioCentavos * item.quantidade) / 100)|number_format(2, ',', '.') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end">Total do Pedido:</th>
+                        <th class="text-end">R$ {{ ((pedido.totalCentavos ?? 0) / 100)|number_format(2, ',', '.') }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+{% endblock %}

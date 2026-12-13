@@ -26,6 +26,9 @@ class Pedido
     #[ORM\Column]
     private ?int $totalCentavos = 0;
 
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $formaPagamento = 'pix';
+
     #[ORM\Column(length: 30)]
     private string $status = 'pendente';
 
@@ -46,42 +49,62 @@ class Pedido
     {
         return $this->id;
     }
+
     public function getCliente(): ?Cliente
     {
         return $this->cliente;
     }
+
     public function setCliente(?Cliente $cliente): self
     {
         $this->cliente = $cliente;
         return $this;
     }
+
     public function getEnderecoEntrega(): ?Endereco
     {
         return $this->enderecoEntrega;
     }
+
     public function setEnderecoEntrega(?Endereco $enderecoEntrega): self
     {
         $this->enderecoEntrega = $enderecoEntrega;
         return $this;
     }
+
     public function getTotalCentavos(): ?int
     {
         return $this->totalCentavos;
     }
+
     public function setTotalCentavos(int $totalCentavos): self
     {
         $this->totalCentavos = $totalCentavos;
         return $this;
     }
+
+    public function getFormaPagamento(): ?string
+    {
+        return $this->formaPagamento;
+    }
+
+    public function setFormaPagamento(?string $formaPagamento): self
+    {
+        $this->formaPagamento = $formaPagamento;
+        return $this;
+    }
+
     public function getStatus(): string
     {
         return $this->status;
     }
+
     public function setStatus(string $status): self
     {
         $this->status = $status;
         return $this;
     }
+
     public function getCriadoEm(): \DateTimeImmutable
     {
         return $this->criadoEm;

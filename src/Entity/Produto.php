@@ -30,7 +30,7 @@ class Produto
     #[ORM\Column]
     private ?int $quantidade = null;
 
-    #[ORM\Column(length:255, nullable:true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagem = null;
 
     public function getId(): ?int
@@ -46,7 +46,6 @@ class Produto
     public function setNome(string $nome): self
     {
         $this->nome = $nome;
-
         return $this;
     }
 
@@ -58,7 +57,6 @@ class Produto
     public function setDescricao(?string $descricao): self
     {
         $this->descricao = $descricao;
-
         return $this;
     }
 
@@ -70,7 +68,6 @@ class Produto
     public function setCategoria(?Categoria $categoria): self
     {
         $this->categoria = $categoria;
-
         return $this;
     }
 
@@ -82,7 +79,6 @@ class Produto
     public function setValor(int $valor): self
     {
         $this->valorCentavos = $valor;
-
         return $this;
     }
 
@@ -94,7 +90,6 @@ class Produto
     public function setQuantidade(int $quantidade): self
     {
         $this->quantidade = $quantidade;
-
         return $this;
     }
 
@@ -103,7 +98,7 @@ class Produto
         return $this->imagem;
     }
 
-    public function setImagem(string $imagem): self
+    public function setImagem(?string $imagem): self
     {
         $this->imagem = $imagem;
         return $this;

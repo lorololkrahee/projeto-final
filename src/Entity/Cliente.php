@@ -2,12 +2,12 @@
 
 namespace App\Entity;
 
-use App\Repository\EnderecoRepository;
+use App\Repository\ClienteRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: EnderecoRepository::class)]
+#[ORM\Entity(repositoryClass: ClienteRepository::class)]
 class Cliente
 {
     #[ORM\Id]
@@ -42,28 +42,34 @@ class Cliente
     {
         return $this->id;
     }
+
     public function getNome(): ?string
     {
         return $this->nome;
     }
+
     public function setNome(string $nome): self
     {
         $this->nome = $nome;
         return $this;
     }
+
     public function getEmail(): ?string
     {
         return $this->email;
     }
+
     public function setEmail(string $email): self
     {
         $this->email = $email;
         return $this;
     }
+
     public function getTelefone(): ?string
     {
         return $this->telefone;
     }
+
     public function setTelefone(?string $telefone): self
     {
         $this->telefone = $telefone;

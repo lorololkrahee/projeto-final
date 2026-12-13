@@ -1,59 +1,260 @@
 {% extends 'loja/baseloja.html.twig' %}
 
-{% block title %}{{ produto.nome }}{% endblock %}
+{% block title %}{{ produto.nome }} — {{ nome_loja|default('ByteForge') }}{% endblock %}
 
-{% block extra_styles %}
-<style>
-    .produto-detalhe { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-    .produto-imagem { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem;
-                      display: flex; align-items: center; justify-content: center; min-height: 360px; }
-    .produto-imagem img { max-width: 100%; max-height: 420px; object-fit: contain; }
-    .produto-preco { font-size: 2rem; font-weight: 700; margin: 0.5rem 0 1rem; }
-    .produto-estoque { color: #64748b; margin-bottom: 1rem; }
-    .produto-estoque.esgotado { color: #b91c1c; font-weight: 600; }
-    .produto-form { display: flex; gap: 0.75rem; align-items: center; }
-    .produto-form input { width: 80px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .produto-form button { background: var(--cor-tema); color: #fff; border: 0; padding: 0.6rem 1.2rem;
-                           border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .produto-form button:hover { background: var(--cor-tema-hover); }
-    .produto-form button:disabled { background: #94a3b8; cursor: not-allowed; }
-    @media (max-width: 768px) { .produto-detalhe { grid-template-columns: 1fr; } }
-</style>
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .bf-voltar-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--bf-text-muted);
+            text-decoration: none;
+            font-family: "Cinzel", serif;
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+        .bf-voltar-link:hover {
+            color: var(--bf-text-main);
+        }
+        .bf-detalhe-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .bf-detalhe-box {
+            background-color: rgba(46, 42, 39, 0.94);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+            padding: 24px;
+            color: var(--bf-text-main);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .bf-detalhe-img-wrap {
+            background-color: rgba(28, 25, 23, 0.85);
+            border: 1px solid rgba(140, 98, 57, 0.55);
+            border-radius: 4px;
+            padding: 20px;
+            aspect-ratio: 4 / 3;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .bf-detalhe-img-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .bf-detalhe-preco {
+            font-family: "Cinzel", serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #e06d22;
+            margin: 10px 0 12px;
+        }
+        .bf-detalhe-estoque {
+            color: var(--bf-text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 18px;
+        }
+        .bf-detalhe-estoque.esgotado {
+            color: #f87171;
+            font-weight: 600;
+        }
+        .bf-qtd-controle {
+            display: inline-flex;
+            align-items: center;
+            background-color: rgba(28, 25, 23, 0.92);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .bf-qtd-btn {
+            background: transparent;
+            border: 0;
+            color: var(--bf-text-main);
+            width: 38px;
+            height: 40px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bf-qtd-btn:hover:not(:disabled) {
+            background-color: rgba(140, 98, 57, 0.28);
+        }
+        .bf-qtd-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .bf-qtd-input {
+            width: 56px;
+            height: 40px;
+            background: transparent;
+            border: 0;
+            border-left: 1px solid rgba(140, 98, 57, 0.45);
+            border-right: 1px solid rgba(140, 98, 57, 0.45);
+            color: var(--bf-text-main);
+            text-align: center;
+            font-weight: 600;
+            -moz-appearance: textfield;
+        }
+        .bf-qtd-input::-webkit-outer-spin-button,
+        .bf-qtd-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .bf-btn-forjar {
+            background-color: var(--bf-accent-ember);
+            border: 1px solid var(--bf-border-bronze);
+            color: #fffdf9;
+            font-family: "Cinzel", serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .bf-btn-forjar:hover:not(:disabled) {
+            background-color: var(--bf-accent-ember-hover);
+            color: #fffdf9;
+        }
+        .bf-btn-forjar:disabled {
+            background-color: #44403c;
+            color: var(--bf-text-muted);
+            cursor: not-allowed;
+        }
+        .bf-descricao-box {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(140, 98, 57, 0.45);
+        }
+        .bf-descricao-titulo {
+            font-family: "Cinzel", serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.06em;
+            color: var(--bf-text-muted);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .bf-descricao-texto {
+            color: var(--bf-text-main);
+            line-height: 1.65;
+            margin-bottom: 0;
+        }
+        @media (max-width: 900px) {
+            .bf-detalhe-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 {% endblock %}
 
 {% block conteudo_loja %}
-    <p><a href="{{ path('loja_vitrine', {categoria: produto.categoria.id}) }}">← Voltar para {{ produto.categoria.nome }}</a></p>
+    {% if produto.categoria %}
+        <a href="{{ path('loja_vitrine', {categoria: produto.categoria.id}) }}" class="bf-voltar-link">
+            ← Voltar para {{ produto.categoria.nome }}
+        </a>
+    {% else %}
+        <a href="{{ path('loja_vitrine') }}" class="bf-voltar-link">
+            ← Voltar para a vitrine
+        </a>
+    {% endif %}
 
-    <div class="produto-detalhe">
-        <div class="produto-imagem">
-            {% if produto.imagem %}
-                <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" alt="{{ produto.nome }}">
-            {% else %}
-                <span>Sem imagem</span>
-            {% endif %}
+    <div class="bf-detalhe-grid">
+        <div class="bf-detalhe-box">
+            <div class="bf-detalhe-img-wrap">
+                {% if produto.imagem %}
+                    <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" alt="{{ produto.nome }}">
+                {% else %}
+                    <span class="bf-categoria">Sem imagem</span>
+                {% endif %}
+            </div>
         </div>
 
-        <div>
-            <h1>{{ produto.nome }}</h1>
-            <p class="produto-preco">R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}</p>
+        <div class="bf-detalhe-box">
+            <div class="mb-2">
+                {% if produto.quantidade > 0 %}
+                    <span class="badge bg-success">Disponível</span>
+                {% else %}
+                    <span class="badge bg-danger">Esgotado</span>
+                {% endif %}
+                {% if produto.categoria %}
+                    <span class="bf-categoria small ms-2">{{ produto.categoria.nome }}</span>
+                {% endif %}
+            </div>
+
+            <h1 class="h3 mb-1">{{ produto.nome }}</h1>
+            <p class="bf-detalhe-preco">R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}</p>
 
             {% if produto.quantidade > 0 %}
-                <p class="produto-estoque">{{ produto.quantidade }} em estoque</p>
+                <p class="bf-detalhe-estoque">{{ produto.quantidade }} em estoque</p>
             {% else %}
-                <p class="produto-estoque esgotado">Produto esgotado</p>
+                <p class="bf-detalhe-estoque esgotado">Produto esgotado</p>
             {% endif %}
 
-            <form method="post" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="produto-form" data-turbo="false">
+            <form method="post" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="d-flex flex-wrap align-items-center gap-3" data-turbo="false">
                 <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
-                <input type="number" name="quantidade" value="1" min="1" max="{{ produto.quantidade }}"
-                       {% if produto.quantidade < 1 %}disabled{% endif %}>
-                <button type="submit" {% if produto.quantidade < 1 %}disabled{% endif %}>Adicionar ao carrinho</button>
+
+                <div class="bf-qtd-controle">
+                    <button type="button" id="btn-qtd-menos" class="bf-qtd-btn" {% if produto.quantidade < 1 %}disabled{% endif %}>−</button>
+                    <input
+                        id="input-qtd-produto"
+                        type="number"
+                        name="quantidade"
+                        value="1"
+                        min="1"
+                        max="{{ produto.quantidade }}"
+                        class="bf-qtd-input"
+                        {% if produto.quantidade < 1 %}disabled{% endif %}
+                    >
+                    <button type="button" id="btn-qtd-mais" class="bf-qtd-btn" {% if produto.quantidade < 1 %}disabled{% endif %}>+</button>
+                </div>
+
+                <button type="submit" class="bf-btn-forjar" {% if produto.quantidade < 1 %}disabled{% endif %}>
+                    Adicionar ao carrinho
+                </button>
             </form>
 
             {% if produto.descricao %}
-                <h2 style="font-size: 1.1rem; margin-top: 2rem;">Descrição</h2>
-                <p>{{ produto.descricao|nl2br }}</p>
+                <div class="bf-descricao-box">
+                    <h2 class="bf-descricao-titulo">Descrição</h2>
+                    <p class="bf-descricao-texto">{{ produto.descricao|nl2br }}</p>
+                </div>
             {% endif %}
         </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const inputQtd = document.getElementById("input-qtd-produto");
+            const btnMenos = document.getElementById("btn-qtd-menos");
+            const btnMais = document.getElementById("btn-qtd-mais");
+
+            if (!inputQtd || !btnMenos || !btnMais || inputQtd.disabled) return;
+
+            const minVal = Math.max(1, Number(inputQtd.min || 1));
+            const maxVal = Math.max(minVal, Number(inputQtd.max || minVal));
+
+            const ajustar = (delta) => {
+                const atual = Number(inputQtd.value || minVal);
+                const proximo = Math.min(maxVal, Math.max(minVal, atual + delta));
+                inputQtd.value = proximo;
+            };
+
+            btnMenos.addEventListener("click", () => ajustar(-1));
+            btnMais.addEventListener("click", () => ajustar(1));
+            inputQtd.addEventListener("change", () => {
+                const val = Number(inputQtd.value || minVal);
+                inputQtd.value = Math.min(maxVal, Math.max(minVal, val));
+            });
+        });
+    </script>
 {% endblock %}
