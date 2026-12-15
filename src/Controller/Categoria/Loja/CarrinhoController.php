@@ -212,6 +212,11 @@ final class CarrinhoController extends AbstractController
             return $this->redirectToRoute('loja_checkout', ['itens_selecionados' => $checkoutIds]);
         }
 
+        if (preg_match('/\A\(\d{2}\)\s\d{4,5}-\d{4}\z/', $telefone) !== 1) {
+            $this->addFlash('danger', 'Informe um telefone válido com DDD no formato (00) 00000-0000.');
+            return $this->redirectToRoute('loja_checkout', ['itens_selecionados' => $checkoutIds]);
+        }
+
         if (!in_array($formaPagamento, ['pix', 'cartao', 'boleto'], true)) {
             $this->addFlash('danger', 'Selecione uma forma de pagamento válida (PIX, Cartão ou Boleto).');
             return $this->redirectToRoute('loja_checkout', ['itens_selecionados' => $checkoutIds]);

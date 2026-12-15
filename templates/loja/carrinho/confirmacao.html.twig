@@ -2,9 +2,14 @@
 
 {% block title %}Pedido #{{ pedido.id }} Confirmado — ByteForge{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/loja/confirmacao.css') }}">
+{% endblock %}
+
 {% block conteudo_loja %}
     <div class="container py-4">
-        <div class="bf-card p-4 p-md-5 mx-auto" style="max-width: 780px;">
+        <div class="bf-card p-4 p-md-5 mx-auto bf-confirmacao-cartao">
             <div class="text-center mb-4">
                 <span class="badge bg-success mb-2 px-3 py-2">PEDIDO CONFIRMADO</span>
                 <h1 class="h3 mb-1">Pedido #{{ pedido.id }} forjado com sucesso!</h1>

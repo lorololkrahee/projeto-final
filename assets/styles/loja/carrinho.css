@@ -1,0 +1,115 @@
+.bf-carrinho-painel {
+    background: rgba(28, 25, 23, 0.9);
+    border: 1px solid #8c6239;
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    color: #f5efe6;
+}
+
+.bf-carrinho-tabela {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(46, 42, 39, 0.55);
+    --bs-table-hover-bg: rgba(140, 98, 57, 0.18);
+    --bs-table-color: #f5efe6;
+    --bs-table-border-color: rgba(140, 98, 57, 0.35);
+    margin-bottom: 0;
+}
+
+.bf-carrinho-tabela th {
+    color: #d4a373;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    border-bottom-width: 1px;
+    border-color: rgba(140, 98, 57, 0.5);
+}
+
+.bf-carrinho-tabela td {
+    border-color: rgba(140, 98, 57, 0.25);
+}
+
+.bf-carrinho-link {
+    color: #f5efe6;
+}
+
+.bf-carrinho-link:hover {
+    color: #e07a22;
+}
+
+.bf-btn-forja {
+    background-color: #c85a17;
+    border-color: #c85a17;
+    color: #fff8f0;
+    font-weight: 600;
+}
+
+.bf-btn-forja:hover {
+    background-color: #a8470f;
+    border-color: #a8470f;
+    color: #ffffff;
+}
+
+.bf-btn-bronze {
+    background-color: rgba(46, 42, 39, 0.85);
+    border-color: #8c6239;
+    color: #f5efe6;
+}
+
+.bf-btn-bronze:hover {
+    background-color: rgba(140, 98, 57, 0.35);
+    border-color: #c85a17;
+    color: #ffffff;
+}
+
+.bf-btn-acao {
+    min-width: 34px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    white-space: nowrap;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bf-carrinho-col-selecao {
+    width: 40px;
+}
+
+.bf-carrinho-imagem,
+.bf-carrinho-sem-imagem {
+    width: 64px;
+    height: 64px;
+    border: 1px solid #8C6239;
+}
+
+.bf-carrinho-imagem {
+    object-fit: cover;
+}
+
+.bf-carrinho-acoes {
+    white-space: nowrap;
+}
+
+.bf-carrinho-painel .bf-carrinho-tabela> :not(caption)>*>* {
+    background-color: rgba(28, 25, 23, 0.94);
+    box-shadow: none;
+}
+
+.bf-carrinho-painel .bf-carrinho-tabela thead th {
+    color: #d4a373 !important;
+}
+
+.bf-carrinho-painel .btn.bf-btn-bronze {
+    background-color: rgba(46, 42, 39, 0.95);
+    border-color: #8c6239;
+    color: #f5efe6;
+}
+
+.bf-carrinho-painel .btn.bf-btn-forja {
+    background-color: #c85a17;
+    border-color: #c85a17;
+    color: #fff8f0;
+}
