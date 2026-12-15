@@ -9,25 +9,24 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-class VenderController extends AbstractController
+class DiminuirController extends AbstractController
 {
     public function __construct(
         private ProdutoRepository $produtoRepository,
-    ) {
-    }
+    ) {}
 
-    #[Route('/app/produtos/{id}/vender', name: 'vender_produto', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function vender(Produto $produto, Request $request): Response
+    #[Route('/app/produtos/{id}/diminuir', name: 'diminuir_produto', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function diminuir(Produto $produto, Request $request): Response
     {
         $token = $request->request->getString('_token');
-        if (!$this->isCsrfTokenValid('vender_produto_'.$produto->getId(), $token)) {
+        if (!$this->isCsrfTokenValid('diminuir_produto_' . $produto->getId(), $token)) {
             $this->addFlash('danger', 'Token inválido. Tente novamente.');
 
             return $this->redirectToRoute('listar_produtos');
         }
 
         if ($produto->getQuantidade() < 1) {
-            $this->addFlash('warning', "O produto \"{$produto->getNome()}\" está sem estoque.");
+            $this->addFlash('warning', "O produto \"{$produto->getNome()}\" já está com estoque zerado.");
 
             return $this->redirectToRoute('listar_produtos');
         }
@@ -35,7 +34,7 @@ class VenderController extends AbstractController
         $produto->setQuantidade($produto->getQuantidade() - 1);
         $this->produtoRepository->salvar($produto);
 
-        $this->addFlash('success', "Vendido 1 de \"{$produto->getNome()}\". Estoque atual: {$produto->getQuantidade()}.");
+        $this->addFlash('success', "Diminuído 1 de \"{$produto->getNome()}\". Estoque atual: {$produto->getQuantidade()}.");
 
         return $this->redirectToRoute('listar_produtos');
     }

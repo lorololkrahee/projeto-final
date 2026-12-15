@@ -29,13 +29,23 @@
                     </div>
 
                     <div class="bf-card-body">
+                        <div class="mb-2">
+                            {% if produto.quantidade > 0 %}
+                                <span class="bf-status-badge bf-status-disponivel">Disponível</span>
+                            {% else %}
+                                <span class="bf-status-badge bf-status-esgotado">Esgotado</span>
+                            {% endif %}
+                        </div>
+
                         <div>
                             <h5 class="bf-card-titulo">
                                 <a href="{{ path('loja_produto', {id: produto.id}) }}" class="stretched-link text-decoration-none">
                                     {{ produto.nome }}
                                 </a>
                             </h5>
-                            <p class="bf-categoria small mb-2">{{ produto.categoria.nome }}</p>
+                            {% if produto.categoria %}
+                                <p class="bf-categoria small mb-2">{{ produto.categoria.nome }}</p>
+                            {% endif %}
                         </div>
                         <p class="bf-preco fw-bold fs-5 mb-0">
                             R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}
