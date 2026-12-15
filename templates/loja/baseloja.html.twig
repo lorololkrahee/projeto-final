@@ -47,36 +47,125 @@
         }
 
         .bf-navbar-wrap {
+            position: relative;
+            z-index: 1040;
             padding-top: 14px;
             margin-bottom: 24px;
         }
 
         .bf-navbar {
-            background-color: rgba(26, 22, 19, 0.92);
+            background-color: rgba(26, 22, 19, 0.94);
             border: 1px solid var(--bf-border-bronze);
             border-radius: 6px;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
             padding: 10px 16px;
+            display: grid;
+            grid-template-columns: auto minmax(180px, 380px) auto;
+            align-items: center;
+            gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .bf-navbar {
+                grid-template-columns: 1fr 1fr;
+            }
+            .bf-cat-toggle-wrap {
+                grid-column: 1 / -1;
+                order: 3;
+            }
+        }
+
+        .bf-cat-toggle-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .bf-cat-toggle-btn {
+            width: 100%;
+            font-family: 'Cinzel', serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--bf-text-main);
+            background-color: rgba(46, 42, 39, 0.92);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 4px;
+            padding: 7px 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .bf-cat-toggle-btn:hover,
+        .bf-cat-toggle-btn[aria-expanded="true"] {
+            border-color: var(--bf-accent-orange-bright);
+            background-color: rgba(62, 55, 49, 0.98);
+            color: var(--bf-text-main);
+        }
+
+        .bf-cat-caret {
+            font-size: 0.72rem;
+            transition: transform 0.2s ease;
+        }
+
+        .bf-cat-toggle-btn[aria-expanded="true"] .bf-cat-caret {
+            transform: rotate(180deg);
+        }
+
+        .bf-cat-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(640px, 92vw);
+            background-color: rgba(24, 20, 18, 0.97);
+            border: 1px solid var(--bf-border-bronze);
+            border-radius: 6px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+            padding: 14px;
+            z-index: 1050;
+        }
+
+        .bf-cat-panel.is-open {
+            display: block;
+        }
+
+        .bf-cat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 576px) {
+            .bf-cat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         .bf-nav-pill {
             font-family: 'Cinzel', serif;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
             letter-spacing: 0.03em;
             color: var(--bf-text-main);
             text-decoration: none;
-            padding: 5px 14px;
+            padding: 7px 12px;
             border-radius: 4px;
-            background-color: rgba(46, 42, 39, 0.85);
+            background-color: rgba(46, 42, 39, 0.88);
             border: 1px solid rgba(140, 98, 57, 0.65);
+            text-align: center;
             transition: all 0.18s ease;
         }
 
         .bf-nav-pill:hover {
             color: var(--bf-text-main);
             border-color: var(--bf-accent-orange-bright);
-            background-color: rgba(62, 55, 49, 0.95);
+            background-color: rgba(62, 55, 49, 0.96);
         }
 
         .bf-nav-pill.active {
@@ -100,6 +189,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
             transition: all 0.18s ease;
         }
 
@@ -144,6 +234,30 @@
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 24px;
+        }
+
+        .bf-status-badge {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 3px;
+            display: inline-block;
+            text-shadow: none;
+        }
+
+        .bf-status-disponivel {
+            background-color: rgba(34, 84, 54, 0.88);
+            border: 1px solid rgba(92, 184, 122, 0.65);
+            color: #E6F7EC !important;
+        }
+
+        .bf-status-esgotado {
+            background-color: rgba(92, 28, 24, 0.88);
+            border: 1px solid rgba(214, 92, 82, 0.65);
+            color: #FDE8E6 !important;
         }
 
         @media (max-width: 992px) {
@@ -231,7 +345,7 @@
 
         /* Garante cor clara e contraste nos dados do pedido, cartões escuros e tabelas */
         main .bf-card p,
-        main .bf-card span:not(.badge),
+        main .bf-card span:not(.badge):not(.bf-status-badge),
         main .bf-card strong,
         main .bf-card b,
         main .bf-card small,
@@ -276,27 +390,51 @@
 {% block body %}
     <header class="bf-navbar-wrap">
         <div class="container">
-            <div class="bf-navbar d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="bf-navbar">
                 <a href="{{ path('loja_vitrine') }}" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none m-0">
                     <img src="{{ asset('images/byteforge/logo-bigorna.png') }}" alt="ByteForge" style="height: 30px; width: auto;" onerror="this.style.display='none'">
                     <span class="fw-semibold fs-6">ByteForge</span>
                 </a>
 
-                <nav class="d-flex flex-wrap align-items-center gap-2">
-                    <a href="{{ path('loja_vitrine') }}" class="bf-nav-pill {{ categoriaAtual is defined and categoriaAtual is null ? 'active' : '' }}">
-                        Todas
-                    </a>
-                    {% if categorias is defined %}
-                        {% for cat in categorias %}
+                <div class="bf-cat-toggle-wrap">
+                    <button
+                        type="button"
+                        id="bf-cat-toggle-btn"
+                        class="bf-cat-toggle-btn"
+                        aria-expanded="false"
+                        aria-controls="bf-cat-panel"
+                    >
+                        <span>
+                            {% if categoriaAtual is defined and categoriaAtual %}
+                                {{ categoriaAtual.nome }}
+                            {% else %}
+                                Categorias
+                            {% endif %}
+                        </span>
+                        <span class="bf-cat-caret" aria-hidden="true">▼</span>
+                    </button>
+
+                    <nav id="bf-cat-panel" class="bf-cat-panel" aria-label="Categorias da loja">
+                        <div class="bf-cat-grid">
                             <a
-                                href="{{ path('loja_vitrine', {categoria: cat.id}) }}"
-                                class="bf-nav-pill {{ categoriaAtual is defined and categoriaAtual and categoriaAtual.id == cat.id ? 'active' : '' }}"
+                                href="{{ path('loja_vitrine') }}"
+                                class="bf-nav-pill {{ categoriaAtual is defined and categoriaAtual is null ? 'active' : '' }}"
                             >
-                                {{ cat.nome }}
+                                Todas
                             </a>
-                        {% endfor %}
-                    {% endif %}
-                </nav>
+                            {% if categorias is defined %}
+                                {% for cat in categorias %}
+                                    <a
+                                        href="{{ path('loja_vitrine', {categoria: cat.id}) }}"
+                                        class="bf-nav-pill {{ categoriaAtual is defined and categoriaAtual and categoriaAtual.id == cat.id ? 'active' : '' }}"
+                                    >
+                                        {{ cat.nome }}
+                                    </a>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </nav>
+                </div>
 
                 {% set carrinho_sessao = app.session.get('carrinho', {}) %}
                 {% set qtd_carrinho = 0 %}
@@ -304,10 +442,12 @@
                     {% set qtd_carrinho = qtd_carrinho + qtd %}
                 {% endfor %}
 
-                <a href="{{ path('loja_carrinho') }}" class="bf-btn-carrinho">
-                    <span>Carrinho</span>
-                    <span class="badge bg-secondary text-light rounded-pill">{{ qtd_carrinho }}</span>
-                </a>
+                <div class="d-flex justify-content-end">
+                    <a href="{{ path('loja_carrinho') }}" class="bf-btn-carrinho">
+                        <span>Carrinho</span>
+                        <span class="badge bg-secondary text-light rounded-pill">{{ qtd_carrinho }}</span>
+                    </a>
+                </div>
             </div>
         </div>
     </header>
@@ -337,56 +477,140 @@
     {{ parent() }}
     <script>
         (() => {
+            if (window.__bfUiInit) return;
+            window.__bfUiInit = true;
+
+            document.addEventListener("click", (event) => {
+                const toggleBtn = event.target.closest("#bf-cat-toggle-btn");
+                const panel = document.getElementById("bf-cat-panel");
+                const btn = document.getElementById("bf-cat-toggle-btn");
+
+                if (toggleBtn && panel && btn) {
+                    event.preventDefault();
+                    const isOpen = panel.classList.toggle("is-open");
+                    btn.setAttribute("aria-expanded", String(isOpen));
+                    return;
+                }
+
+                if (panel && btn && !event.target.closest("#bf-cat-panel")) {
+                    panel.classList.remove("is-open");
+                    btn.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key !== "Escape") return;
+                const panel = document.getElementById("bf-cat-panel");
+                const btn = document.getElementById("bf-cat-toggle-btn");
+                if (panel && btn && panel.classList.contains("is-open")) {
+                    panel.classList.remove("is-open");
+                    btn.setAttribute("aria-expanded", "false");
+                }
+            });
+
             if (window.__bfQtyHandlerAttached) return;
             window.__bfQtyHandlerAttached = true;
 
-            document.addEventListener("click", (event) => {
-                const btn = event.target.closest("button, a, [role='button']");
-                if (!btn) return;
-
-                const texto = (btn.textContent || "").trim();
-                const acao =
+            const resolverAcao = (btn) => {
+                const explicit = (
                     btn.dataset.action ||
                     btn.getAttribute("data-qty-action") ||
-                    (texto === "+" ? "plus" : texto === "-" ? "minus" : null);
+                    ""
+                ).toLowerCase();
+                if (["plus", "increment", "increase", "+"].includes(explicit))
+                    return "plus";
+                if (["minus", "decrement", "decrease", "-", "−"].includes(explicit))
+                    return "minus";
 
-                if (!acao) return;
+                const aria = (btn.getAttribute("aria-label") || "").toLowerCase();
+                if (
+                    aria.includes("aumentar") ||
+                    aria.includes("mais") ||
+                    aria.includes("add")
+                )
+                    return "plus";
+                if (
+                    aria.includes("diminuir") ||
+                    aria.includes("menos") ||
+                    aria.includes("sub")
+                )
+                    return "minus";
 
-                const container =
-                    btn.closest(
-                        ".input-group, .bf-qtd-box, .quantidade-box, form, .card-body, div",
-                    ) || document;
+                const texto = (btn.textContent || "").trim();
+                if (texto === "+" || texto === "＋") return "plus";
+                if (texto === "-" || texto === "−" || texto === "–") return "minus";
 
-                const input = container.querySelector(
-                    "input[type='number'], input[name*='quantidade' i], input[id*='quantidade' i]",
-                );
+                return null;
+            };
 
-                if (!input) return;
-
-                event.preventDefault();
-
-                const step = parseInt(input.step || "1", 10) || 1;
-                const min = input.min !== "" ? parseInt(input.min, 10) : 1;
-                const maxAttr = input.max !== "" ? input.max : input.dataset.max;
-                const max = maxAttr ? parseInt(maxAttr, 10) : Infinity;
-
-                let atual = parseInt(input.value || "1", 10);
-                if (Number.isNaN(atual)) atual = min;
-
-                if (acao === "plus" || acao === "increment" || acao === "increase") {
-                    atual = Math.min(max, atual + step);
-                } else if (
-                    acao === "minus" ||
-                    acao === "decrement" ||
-                    acao === "decrease"
-                ) {
-                    atual = Math.max(min, atual - step);
+            const encontrarInput = (btn) => {
+                if (btn.closest("form[action*='/carrinho/']")) {
+                    return null;
                 }
 
-                input.value = String(atual);
-                input.dispatchEvent(new Event("input", { bubbles: true }));
-                input.dispatchEvent(new Event("change", { bubbles: true }));
-            });
+                const targetId =
+                    btn.dataset.target || btn.getAttribute("aria-controls");
+                if (targetId) {
+                    const byId = document.getElementById(targetId);
+                    if (byId) return byId;
+                }
+
+                const container = btn.closest(
+                    ".bf-qtd-controle, .input-group, .bf-qtd-box, .quantidade-box, tr, form, .card-body",
+                );
+                if (container) {
+                    const found = container.querySelector(
+                        "input[type='number'], input:not([type='hidden'])[name*='quantidade' i], input:not([type='hidden'])[id*='quantidade' i], input:not([type='hidden'])[name*='qtd' i]",
+                    );
+                    if (found) return found;
+                }
+
+                return null;
+            };
+
+            document.addEventListener(
+                "click",
+                (event) => {
+                    const btn = event.target.closest("button, a, [role='button']");
+                    if (!btn || btn.disabled || btn.classList.contains("disabled"))
+                        return;
+                    if (btn.id === "btn-qtd-menos" || btn.id === "btn-qtd-mais") return;
+
+                    const acao = resolverAcao(btn);
+                    if (!acao) return;
+
+                    const input = encontrarInput(btn);
+                    if (!input || input.disabled) return;
+
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+
+                    const step = Math.max(1, parseInt(input.step || "1", 10) || 1);
+                    const minAttr = input.min !== "" ? parseInt(input.min, 10) : 1;
+                    const min = Number.isNaN(minAttr) ? 1 : minAttr;
+
+                    const maxRaw = input.max !== "" ? input.max : input.dataset.max;
+                    const maxParsed =
+                        maxRaw !== undefined && maxRaw !== ""
+                            ? parseInt(maxRaw, 10)
+                            : Infinity;
+                    const max = Number.isNaN(maxParsed) ? Infinity : maxParsed;
+
+                    let atual = parseInt(input.value || String(min), 10);
+                    if (Number.isNaN(atual)) atual = min;
+
+                    if (acao === "plus") {
+                        atual = Math.min(max, atual + step);
+                    } else if (acao === "minus") {
+                        atual = Math.max(min, atual - step);
+                    }
+
+                    input.value = String(atual);
+                    input.dispatchEvent(new Event("input", { bubbles: true }));
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
+                },
+                true,
+            );
         })();
     </script>
 {% endblock %}

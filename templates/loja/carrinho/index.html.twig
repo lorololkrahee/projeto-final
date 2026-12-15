@@ -1,274 +1,215 @@
 {% extends 'loja/baseloja.html.twig' %}
 
-{% block title %}Carrinho — {{ nome_loja|default('ByteForge') }}{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .bf-painel-forja {
-            background-color: rgba(46, 42, 39, 0.94);
-            border: 1px solid var(--bf-border-bronze);
-            border-radius: 6px;
-            color: var(--bf-text-main);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-        }
-        .bf-painel-cabecalho {
-            padding: 14px 20px;
-            border-bottom: 1px solid rgba(140, 98, 57, 0.5);
-            background-color: rgba(28, 25, 23, 0.72);
-        }
-        .bf-item-linha {
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(140, 98, 57, 0.32);
-        }
-        .bf-item-linha:last-child {
-            border-bottom: 0;
-        }
-        .bf-check-bronze {
-            background-color: rgba(28, 25, 23, 0.88);
-            border-color: var(--bf-border-bronze);
-        }
-        .bf-check-bronze:checked {
-            background-color: var(--bf-accent-ember);
-            border-color: var(--bf-border-bronze);
-        }
-        .bf-step-grupo {
-            display: inline-flex;
-            align-items: center;
-            background-color: rgba(28, 25, 23, 0.9);
-            border: 1px solid var(--bf-border-bronze);
-            border-radius: 6px;
-        }
-        .bf-step-btn {
-            background: transparent;
-            border: 0;
-            color: var(--bf-text-main);
-            padding: 4px 10px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .bf-step-btn:hover:not(:disabled) {
-            color: #e06d22;
-        }
-        .bf-step-btn:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
-        .bf-btn-primario-bf {
-            background-color: var(--bf-accent-ember);
-            border: 1px solid var(--bf-border-bronze);
-            color: #fffdf9;
-            font-family: "Cinzel", serif;
-            font-weight: 600;
-            font-size: 0.85rem;
-            letter-spacing: 0.04em;
-            padding: 10px 16px;
-            border-radius: 6px;
-            text-decoration: none;
-            text-align: center;
-            cursor: pointer;
-        }
-        .bf-btn-primario-bf:hover:not(:disabled) {
-            background-color: var(--bf-accent-ember-hover);
-            color: #fffdf9;
-        }
-        .bf-btn-primario-bf:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .bf-btn-secundario-bf {
-            background-color: rgba(28, 25, 23, 0.82);
-            border: 1px solid var(--bf-border-bronze);
-            color: var(--bf-text-main);
-            font-family: "Cinzel", serif;
-            font-weight: 600;
-            font-size: 0.85rem;
-            letter-spacing: 0.04em;
-            padding: 10px 16px;
-            border-radius: 6px;
-            text-decoration: none;
-            text-align: center;
-        }
-        .bf-btn-secundario-bf:hover {
-            background-color: rgba(46, 42, 39, 0.98);
-            color: #fffdf9;
-        }
-    </style>
-{% endblock %}
+{% block title %}Carrinho — ByteForge{% endblock %}
 
 {% block conteudo_loja %}
-    {% set total_itens = 0 %}
-    {% set valor_total_centavos = 0 %}
-    {% for item in produtos %}
-        {% set total_itens = total_itens + item.quantidade %}
-        {% set valor_total_centavos = valor_total_centavos + (item.produto.valor * item.quantidade) %}
+    <style>
+        .bf-carrinho-painel {
+            background: rgba(28, 25, 23, 0.9);
+            border: 1px solid #8c6239;
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            color: #f5efe6;
+        }
+        .bf-carrinho-tabela {
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: rgba(46, 42, 39, 0.55);
+            --bs-table-hover-bg: rgba(140, 98, 57, 0.18);
+            --bs-table-color: #f5efe6;
+            --bs-table-border-color: rgba(140, 98, 57, 0.35);
+            margin-bottom: 0;
+        }
+        .bf-carrinho-tabela th {
+            color: #d4a373;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            border-bottom-width: 1px;
+            border-color: rgba(140, 98, 57, 0.5);
+        }
+        .bf-carrinho-tabela td {
+            border-color: rgba(140, 98, 57, 0.25);
+        }
+        .bf-carrinho-link {
+            color: #f5efe6;
+        }
+        .bf-carrinho-link:hover {
+            color: #e07a22;
+        }
+        .bf-btn-forja {
+            background-color: #c85a17;
+            border-color: #c85a17;
+            color: #fff8f0;
+            font-weight: 600;
+        }
+        .bf-btn-forja:hover {
+            background-color: #a8470f;
+            border-color: #a8470f;
+            color: #ffffff;
+        }
+        .bf-btn-bronze {
+            background-color: rgba(46, 42, 39, 0.85);
+            border-color: #8c6239;
+            color: #f5efe6;
+        }
+        .bf-btn-bronze:hover {
+            background-color: rgba(140, 98, 57, 0.35);
+            border-color: #c85a17;
+            color: #ffffff;
+        }
+        .bf-btn-acao {
+            min-width: 34px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+            white-space: nowrap;
+            font-weight: 700;
+            line-height: 1;
+        }
+    </style>
+
+    <div class="mb-4">
+        <h1 class="bf-hero-titulo">Carrinho</h1>
+        <p class="bf-hero-subtitulo">FORJE SEU DESEMPENHO</p>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} mb-3">{{ message }}</div>
+        {% endfor %}
     {% endfor %}
 
-    <h1 class="mb-4">Meu carrinho</h1>
-
     {% if produtos is empty %}
-        <div class="bf-painel-forja p-4">
-            <p class="mb-3 bf-categoria">Seu carrinho está vazio.</p>
-            <a href="{{ path('loja_vitrine') }}" class="bf-btn-primario-bf d-inline-block">Explorar vitrine</a>
+        <div class="bf-carrinho-painel p-4">
+            <p class="bf-categoria mb-3">O teu carrinho está vazio no momento.</p>
+            <a href="{{ path('loja_vitrine') }}" class="btn bf-btn-forja">Ver vitrine</a>
         </div>
     {% else %}
-        <div class="row g-4 align-items-start">
-            <div class="col-lg-8">
-                <div class="bf-painel-forja overflow-hidden">
-                    <div class="bf-painel-cabecalho d-flex align-items-center">
-                        <div class="form-check m-0">
-                            <input class="form-check-input bf-check-bronze" type="checkbox" id="selecionar-todos" checked>
-                            <label class="form-check-label fw-semibold" for="selecionar-todos">
-                                Selecionar todos os itens
-                            </label>
-                        </div>
-                    </div>
-
-                    <div>
+        <div class="bf-carrinho-painel p-3 p-md-4 mb-4">
+            <div class="table-responsive">
+                <table class="table bf-carrinho-tabela align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;"></th>
+                            <th>Produto</th>
+                            <th>Valor unitário</th>
+                            <th>Quantidade</th>
+                            <th>Subtotal</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set totalCentavos = 0 %}
                         {% for item in produtos %}
                             {% set produto = item.produto %}
-                            {% set subtotal_centavos = produto.valor * item.quantidade %}
-                            <div
-                                class="bf-item-linha item-carrinho-row"
-                                data-subtotal="{{ subtotal_centavos }}"
-                                data-quantidade="{{ item.quantidade }}"
-                            >
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            {% set qtd = item.quantidade %}
+                            {% set subtotal = produto.valor * qtd %}
+                            {% set totalCentavos = totalCentavos + subtotal %}
+                            <tr>
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        name="itens_selecionados[]"
+                                        value="{{ produto.id }}"
+                                        class="form-check-input bf-item-check"
+                                        checked
+                                    >
+                                </td>
+                                <td>
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="form-check m-0">
-                                            <input
-                                                class="form-check-input bf-check-bronze item-selecionado"
-                                                type="checkbox"
-                                                name="itens_selecionados[]"
-                                                value="{{ produto.id }}"
-                                                form="form-checkout"
-                                                aria-label="Selecionar {{ produto.nome }}"
-                                                checked
-                                            >
-                                        </div>
                                         {% if produto.imagem %}
-                                            <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" class="rounded" alt="{{ produto.nome }}" style="width: 72px; height: 72px; object-fit: contain; background-color: rgba(28,25,23,0.85); border: 1px solid var(--bf-border-bronze); padding: 4px;">
+                                            <img
+                                                src="{{ asset('uploads/produtos/' ~ produto.imagem) }}"
+                                                class="bf-card-img rounded"
+                                                style="width: 64px; height: 64px; object-fit: cover; border: 1px solid #8C6239;"
+                                                alt="{{ produto.nome }}"
+                                            >
                                         {% else %}
-                                            <div class="d-flex align-items-center justify-content-center rounded small bf-categoria" style="width: 72px; height: 72px; background-color: rgba(28,25,23,0.85); border: 1px solid var(--bf-border-bronze);">Sem foto</div>
+                                            <div class="d-flex align-items-center justify-content-center bf-sem-imagem rounded" style="width: 64px; height: 64px; border: 1px solid #8C6239;">
+                                                Sem imagem
+                                            </div>
                                         {% endif %}
                                         <div>
-                                            <div class="fw-semibold">{{ produto.nome }}</div>
-                                            <div class="bf-categoria small">
-                                                R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }} cada · {{ produto.quantidade }} em estoque
-                                            </div>
+                                            <a href="{{ path('loja_produto', {id: produto.id}) }}" class="fw-bold text-decoration-none bf-carrinho-link">
+                                                {{ produto.nome }}
+                                            </a>
+                                            {% if produto.categoria %}
+                                                <div class="bf-categoria small">{{ produto.categoria.nome }}</div>
+                                            {% endif %}
                                         </div>
                                     </div>
+                                </td>
+                                <td class="bf-preco">
+                                    R$ {{ (produto.valor / 100)|number_format(2, ',', '.') }}
+                                </td>
+                                <td>{{ qtd }} / {{ produto.quantidade }}</td>
+                                <td class="bf-preco fw-bold">
+                                    R$ {{ (subtotal / 100)|number_format(2, ',', '.') }}
+                                </td>
+                                <td style="white-space: nowrap;">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <form action="{{ path('loja_carrinho_remover', {id: produto.id}) }}" method="post" class="m-0" data-turbo="false">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
+                                            <button type="submit" class="btn bf-btn-bronze btn-sm bf-btn-acao" title="Diminuir 1">
+                                                −
+                                            </button>
+                                        </form>
 
-                                    <div class="d-flex align-items-center gap-3 ms-auto">
-                                        <div class="bf-step-grupo">
-                                            <form method="POST" action="{{ path('loja_carrinho_remover', {id: produto.id}) }}" class="m-0">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
-                                                <button type="submit" class="bf-step-btn" title="Diminuir quantidade">−</button>
-                                            </form>
-                                            <span class="px-2 small fw-semibold">{{ item.quantidade }}</span>
-                                            <form method="POST" action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" class="m-0">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
-                                                <button type="submit" class="bf-step-btn" title="Aumentar quantidade" {% if item.quantidade >= produto.quantidade %}disabled{% endif %}>+</button>
-                                            </form>
-                                        </div>
+                                        <form action="{{ path('loja_carrinho_adicionar', {id: produto.id}) }}" method="post" class="m-0" data-turbo="false">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('adicionar_carrinho' ~ produto.id) }}">
+                                            <input type="hidden" name="quantidade" value="1">
+                                            <button type="submit" class="btn bf-btn-bronze btn-sm bf-btn-acao" title="Aumentar 1"{% if qtd >= produto.quantidade %} disabled{% endif %}>
+                                                +
+                                            </button>
+                                        </form>
 
-                                        <div class="fw-bold text-nowrap bf-preco" style="min-width: 95px; text-align: right;">
-                                            R$ {{ (subtotal_centavos / 100)|number_format(2, ',', '.') }}
-                                        </div>
-
-                                        <form method="POST" action="{{ path('loja_carrinho_excluir', {id: produto.id}) }}" class="m-0">
+                                        <form action="{{ path('loja_carrinho_excluir', {id: produto.id}) }}" method="post" class="m-0" data-turbo="false">
                                             <input type="hidden" name="_token" value="{{ csrf_token('excluir_carrinho' ~ produto.id) }}">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Remover item">🗑</button>
+                                            <button type="submit" class="btn btn-outline-danger btn-sm bf-btn-acao" title="Remover item">
+                                                ×
+                                            </button>
                                         </form>
                                     </div>
-                                </div>
-                            </div>
+                                </td>
+                            </tr>
                         {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="bf-painel-forja p-4">
-                    <h2 class="h5 fw-bold mb-3">Resumo</h2>
-                    <div class="d-flex justify-content-between small bf-categoria pb-3 mb-3" style="border-bottom: 1px solid rgba(140, 98, 57, 0.45);">
-                        <span id="resumo-qtd-itens">{{ total_itens }} {{ total_itens == 1 ? 'item selecionado' : 'itens selecionados' }}</span>
-                        <span id="resumo-subtotal">R$ {{ (valor_total_centavos / 100)|number_format(2, ',', '.') }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-baseline mb-4">
-                        <span class="fw-bold fs-5">Total</span>
-                        <span class="fw-bold fs-4 bf-preco" id="resumo-total">R$ {{ (valor_total_centavos / 100)|number_format(2, ',', '.') }}</span>
-                    </div>
-                    <form id="form-checkout" method="GET" action="{{ path('loja_checkout') }}" class="d-grid gap-2">
-                        <button type="submit" id="btn-checkout" class="bf-btn-primario-bf">Ir para o checkout</button>
-                        <a href="{{ path('loja_vitrine') }}" class="bf-btn-secundario-bf">Continuar comprando</a>
-                    </form>
-                </div>
+                    </tbody>
+                </table>
             </div>
         </div>
+
+        <form id="form-checkout" action="{{ path('loja_checkout') }}" method="get" data-turbo="false">
+            <div id="checkout-inputs"></div>
+            <div class="bf-carrinho-painel p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <a href="{{ path('loja_vitrine') }}" class="btn bf-btn-bronze">Continuar comprando</a>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="fs-4 fw-bold bf-preco">
+                        Total: R$ {{ (totalCentavos / 100)|number_format(2, ',', '.') }}
+                    </div>
+                    <button type="submit" class="btn bf-btn-forja">Ir para o checkout</button>
+                </div>
+            </div>
+        </form>
+
+        <script>
+            document
+                .getElementById("form-checkout")
+                .addEventListener("submit", function () {
+                    const container = document.getElementById("checkout-inputs");
+                    container.innerHTML = "";
+                    document
+                        .querySelectorAll(".bf-item-check:checked")
+                        .forEach(function (cb) {
+                            const input = document.createElement("input");
+                            input.type = "hidden";
+                            input.name = "itens_selecionados[]";
+                            input.value = cb.value;
+                            container.appendChild(input);
+                        });
+                });
+        </script>
     {% endif %}
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const checkTodos = document.getElementById("selecionar-todos");
-            const checkboxes = Array.from(
-                document.querySelectorAll(".item-selecionado"),
-            );
-            const resumoQtd = document.getElementById("resumo-qtd-itens");
-            const resumoSubtotal = document.getElementById("resumo-subtotal");
-            const resumoTotal = document.getElementById("resumo-total");
-            const btnCheckout = document.getElementById("btn-checkout");
-
-            if (!checkboxes.length) return;
-
-            const formatarReais = (centavos) => {
-                return (centavos / 100).toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                });
-            };
-
-            const atualizarResumo = () => {
-                let totalCentavos = 0;
-                let totalUnidades = 0;
-                let marcados = 0;
-
-                checkboxes.forEach((cb) => {
-                    const row = cb.closest(".item-carrinho-row");
-                    if (cb.checked) {
-                        marcados++;
-                        totalCentavos += Number(row.dataset.subtotal || 0);
-                        totalUnidades += Number(row.dataset.quantidade || 0);
-                        row.classList.remove("opacity-50");
-                    } else {
-                        row.classList.add("opacity-50");
-                    }
-                });
-
-                resumoQtd.textContent = `${totalUnidades} ${totalUnidades === 1 ? "item selecionado" : "itens selecionados"}`;
-                resumoSubtotal.textContent = formatarReais(totalCentavos);
-                resumoTotal.textContent = formatarReais(totalCentavos);
-
-                checkTodos.checked = marcados === checkboxes.length;
-                checkTodos.indeterminate = marcados > 0 && marcados < checkboxes.length;
-                btnCheckout.disabled = marcados === 0;
-            };
-
-            checkTodos.addEventListener("change", () => {
-                checkboxes.forEach((cb) => {
-                    cb.checked = checkTodos.checked;
-                });
-                atualizarResumo();
-            });
-
-            checkboxes.forEach((cb) => {
-                cb.addEventListener("change", atualizarResumo);
-            });
-
-            atualizarResumo();
-        });
-    </script>
 {% endblock %}

@@ -36,16 +36,16 @@
                                 <button type="submit" class="btn btn-primary btn-sm" title="Adicionar 1 (incrementar quantidade)"><i class="bi bi-plus"></i></button>
                             </form>
 
+                            <form action="{{ path('diminuir_produto', {id: produto.id}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('diminuir_produto_' ~ produto.id) }}">
+                                <button type="submit" class="btn btn-warning btn-sm" title="Diminuir 1 unidade do estoque"{% if produto.quantidade < 1 %} disabled{% endif %}><i class="bi bi-dash"></i></button>
+                            </form>
+
                             <a href="{{ path('editar_produto_show', {id: produto.id}) }}" class="btn btn-secondary btn-sm" title="Editar produto"><i class="bi bi-pencil"></i></a>
 
                             <form action="{{ path('remover_produto', {id: produto.id}) }}" method="post" onsubmit="return confirm('Remover este produto?')">
                                 <input type="hidden" name="_token" value="{{ csrf_token('remover_produto_' ~ produto.id) }}">
-                                <button type="submit" class="btn btn-danger btn-sm" title="Excluir"><i class="bi bi-trash"></i></button>
-                            </form>
-
-                            <form action="{{ path('vender_produto', {id: produto.id}) }}" method="post">
-                                <input type="hidden" name="_token" value="{{ csrf_token('vender_produto_' ~ produto.id) }}">
-                                <button type="submit" class="btn btn-primary btn-sm" title="Vender produto (decrementar 1)"{% if produto.quantidade < 1 %} disabled{% endif %}>Vender</button>
+                                <button type="submit" class="btn btn-danger btn-sm" title="Excluir cadastro do produto"><i class="bi bi-trash"></i></button>
                             </form>
                         </div>
                     </td>

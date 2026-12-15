@@ -12,14 +12,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class CarrinhoController extends AbstractController
 {
     #[Route('/carrinho', name: 'loja_carrinho', methods: ['GET'])]
-    public function index(SessionInterface $session, ProdutoRepository $produtoRepository): Response
+    public function index(Request $request, ProdutoRepository $produtoRepository): Response
     {
+        $session = $request->getSession();
         $carrinho = $session->get('carrinho', []);
         $produtos = [];
 
@@ -31,7 +31,7 @@ final class CarrinhoController extends AbstractController
                 continue;
             }
 
-            $qtdAjustada = min($quantidade, $produto->getQuantidade());
+            $qtdAjustada = min((int) $quantidade, (int) $produto->getQuantidade());
             $carrinho[$produtoId] = $qtdAjustada;
 
             $produtos[] = [
@@ -48,43 +48,46 @@ final class CarrinhoController extends AbstractController
     }
 
     #[Route('/carrinho/adicionar/{id}', name: 'loja_carrinho_adicionar', methods: ['POST'])]
-    public function adicionar(Produto $produto, Request $request, SessionInterface $session): Response
+    public function adicionar(Produto $produto, Request $request, ProdutoRepository $produtoRepository): Response
     {
         $token = (string) $request->request->get('_token');
         if (!$this->isCsrfTokenValid('adicionar_carrinho' . $produto->getId(), $token)) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
-        $quantidadeSolicitada = max(1, $request->request->getInt('quantidade', 1));
+        $produtoAtual = $produtoRepository->find($produto->getId()) ?? $produto;
+        $quantidadeSolicitada = max(1, (int) $request->request->get('quantidade', 1));
+
+        $session = $request->getSession();
         $carrinho = $session->get('carrinho', []);
-        $id = $produto->getId();
+        $id = $produtoAtual->getId();
         $qtdAtual = (int) ($carrinho[$id] ?? 0);
-        $estoqueMaximo = (int) $produto->getQuantidade();
+        $estoqueMaximo = (int) $produtoAtual->getQuantidade();
 
         if ($estoqueMaximo <= 0) {
-            $this->addFlash('warning', sprintf('O produto "%s" está sem estoque.', $produto->getNome()));
+            $this->addFlash('warning', sprintf('O produto "%s" está sem estoque.', $produtoAtual->getNome()));
             return $this->redirectToRoute('loja_carrinho');
         }
 
-        $novaQtd = min($qtdAtual + $quantidadeSolicitada, $estoqueMaximo);
-
-        if ($novaQtd > $qtdAtual) {
-            $carrinho[$id] = $novaQtd;
-            $session->set('carrinho', $carrinho);
-        } else {
-            $this->addFlash('warning', sprintf('Estoque máximo atingido para "%s".', $produto->getNome()));
+        if ($qtdAtual >= $estoqueMaximo) {
+            $this->addFlash('warning', sprintf('Estoque máximo (%d) atingido para "%s".', $estoqueMaximo, $produtoAtual->getNome()));
+            return $this->redirectToRoute('loja_carrinho');
         }
+
+        $carrinho[$id] = min($qtdAtual + $quantidadeSolicitada, $estoqueMaximo);
+        $session->set('carrinho', $carrinho);
 
         return $this->redirectToRoute('loja_carrinho');
     }
 
     #[Route('/carrinho/remover/{id}', name: 'loja_carrinho_remover', methods: ['POST'])]
-    public function remover(Produto $produto, Request $request, SessionInterface $session): Response
+    public function remover(Produto $produto, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('remover_carrinho' . $produto->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
+        $session = $request->getSession();
         $carrinho = $session->get('carrinho', []);
         $id = $produto->getId();
 
@@ -101,12 +104,13 @@ final class CarrinhoController extends AbstractController
     }
 
     #[Route('/carrinho/excluir/{id}', name: 'loja_carrinho_excluir', methods: ['POST'])]
-    public function excluir(Produto $produto, Request $request, SessionInterface $session): Response
+    public function excluir(Produto $produto, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('excluir_carrinho' . $produto->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
+        $session = $request->getSession();
         $carrinho = $session->get('carrinho', []);
         unset($carrinho[$produto->getId()]);
         $session->set('carrinho', $carrinho);
@@ -115,8 +119,9 @@ final class CarrinhoController extends AbstractController
     }
 
     #[Route('/carrinho/checkout', name: 'loja_checkout', methods: ['GET'])]
-    public function checkout(Request $request, SessionInterface $session, ProdutoRepository $produtoRepository): Response
+    public function checkout(Request $request, ProdutoRepository $produtoRepository): Response
     {
+        $session = $request->getSession();
         $idsSelecionados = array_map('intval', $request->query->all('itens_selecionados'));
         $carrinho = $session->get('carrinho', []);
 
@@ -138,7 +143,7 @@ final class CarrinhoController extends AbstractController
                 continue;
             }
 
-            $quantidade = min($carrinho[$id], $produto->getQuantidade());
+            $quantidade = min((int) $carrinho[$id], (int) $produto->getQuantidade());
             $subtotal = $produto->getValor() * $quantidade;
 
             $itensPedido[] = [
@@ -165,7 +170,6 @@ final class CarrinhoController extends AbstractController
     #[Route('/carrinho/checkout', name: 'loja_carrinho_finalizar', methods: ['POST'])]
     public function finalizar(
         Request $request,
-        SessionInterface $session,
         ProdutoRepository $produtoRepository,
         EntityManagerInterface $entityManager
     ): Response {
@@ -174,6 +178,7 @@ final class CarrinhoController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF inválido.');
         }
 
+        $session = $request->getSession();
         $checkoutIds = array_map('intval', $session->get('checkout_ids', []));
         $carrinho = $session->get('carrinho', []);
 
