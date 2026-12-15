@@ -6,7 +6,7 @@
     <h1 class="mb-4">Novo produto</h1>
 
     {% if categorias is empty %}
-        <div class="alert alert-warning" style="max-width: 560px;">
+        <div class="alert alert-warning app-form-produto">
             Cadastre pelo menos uma categoria antes de cadastrar produtos.
             <a href="{{ path('cadastrar_categoria_show') }}" class="alert-link">Nova categoria</a>
         </div>

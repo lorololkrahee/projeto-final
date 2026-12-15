@@ -1,5 +1,5 @@
 {% if erros|default([]) %}
-    <div class="alert alert-danger" role="alert" style="max-width: 560px;">
+    <div class="alert alert-danger app-form-produto" role="alert">
         <ul class="mb-0">
             {% for erro in erros %}
                 <li>{{ erro }}</li>
@@ -8,7 +8,7 @@
     </div>
 {% endif %}
 
-<form action="{{ acao }}" method="post" enctype="multipart/form-data" style="max-width: 560px;">
+<form action="{{ acao }}" method="post" enctype="multipart/form-data" class="app-form-produto">
     <div class="mb-3">
         <label for="nome" class="form-label">Nome</label>
         <input type="text" class="form-control" id="nome" name="nome" value="{{ dados.nome|default('') }}" maxlength="100" required>
@@ -46,7 +46,7 @@
 
         {% if produto is defined and produto.imagem %}
             <div class="mb-2">
-                <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" alt="Imagem atual de {{ produto.nome }}" class="img-thumbnail" style="max-width: 160px;">
+                <img src="{{ asset('uploads/produtos/' ~ produto.imagem) }}" alt="Imagem atual de {{ produto.nome }}" class="img-thumbnail app-form-produto-imagem">
                 <div class="form-text">Imagem atual. Envie outra para substituir.</div>
             </div>
         {% endif %}

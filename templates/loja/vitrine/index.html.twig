@@ -2,6 +2,11 @@
 
 {% block title %}{{ categoriaAtual ? categoriaAtual.nome : 'Vitrine' }} — ByteForge{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/loja/vitrine.css') }}">
+{% endblock %}
+
 {% block conteudo_loja %}
     <div class="mb-4">
         <h1 class="bf-hero-titulo">{{ categoriaAtual ? categoriaAtual.nome : 'ByteForge' }}</h1>

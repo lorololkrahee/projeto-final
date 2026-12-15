@@ -2,74 +2,12 @@
 
 {% block title %}Carrinho — ByteForge{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/loja/carrinho.css') }}">
+{% endblock %}
+
 {% block conteudo_loja %}
-    <style>
-        .bf-carrinho-painel {
-            background: rgba(28, 25, 23, 0.9);
-            border: 1px solid #8c6239;
-            border-radius: 6px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-            color: #f5efe6;
-        }
-        .bf-carrinho-tabela {
-            --bs-table-bg: transparent;
-            --bs-table-striped-bg: rgba(46, 42, 39, 0.55);
-            --bs-table-hover-bg: rgba(140, 98, 57, 0.18);
-            --bs-table-color: #f5efe6;
-            --bs-table-border-color: rgba(140, 98, 57, 0.35);
-            margin-bottom: 0;
-        }
-        .bf-carrinho-tabela th {
-            color: #d4a373;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 0.06em;
-            border-bottom-width: 1px;
-            border-color: rgba(140, 98, 57, 0.5);
-        }
-        .bf-carrinho-tabela td {
-            border-color: rgba(140, 98, 57, 0.25);
-        }
-        .bf-carrinho-link {
-            color: #f5efe6;
-        }
-        .bf-carrinho-link:hover {
-            color: #e07a22;
-        }
-        .bf-btn-forja {
-            background-color: #c85a17;
-            border-color: #c85a17;
-            color: #fff8f0;
-            font-weight: 600;
-        }
-        .bf-btn-forja:hover {
-            background-color: #a8470f;
-            border-color: #a8470f;
-            color: #ffffff;
-        }
-        .bf-btn-bronze {
-            background-color: rgba(46, 42, 39, 0.85);
-            border-color: #8c6239;
-            color: #f5efe6;
-        }
-        .bf-btn-bronze:hover {
-            background-color: rgba(140, 98, 57, 0.35);
-            border-color: #c85a17;
-            color: #ffffff;
-        }
-        .bf-btn-acao {
-            min-width: 34px;
-            height: 32px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 8px;
-            white-space: nowrap;
-            font-weight: 700;
-            line-height: 1;
-        }
-    </style>
 
     <div class="mb-4">
         <h1 class="bf-hero-titulo">Carrinho</h1>
@@ -93,7 +31,7 @@
                 <table class="table bf-carrinho-tabela align-middle">
                     <thead>
                         <tr>
-                            <th style="width: 40px;"></th>
+                            <th class="bf-carrinho-col-selecao"></th>
                             <th>Produto</th>
                             <th>Valor unitário</th>
                             <th>Quantidade</th>
@@ -123,12 +61,11 @@
                                         {% if produto.imagem %}
                                             <img
                                                 src="{{ asset('uploads/produtos/' ~ produto.imagem) }}"
-                                                class="bf-card-img rounded"
-                                                style="width: 64px; height: 64px; object-fit: cover; border: 1px solid #8C6239;"
+                                                class="bf-card-img rounded bf-carrinho-imagem"
                                                 alt="{{ produto.nome }}"
                                             >
                                         {% else %}
-                                            <div class="d-flex align-items-center justify-content-center bf-sem-imagem rounded" style="width: 64px; height: 64px; border: 1px solid #8C6239;">
+                                            <div class="d-flex align-items-center justify-content-center bf-sem-imagem rounded bf-carrinho-sem-imagem">
                                                 Sem imagem
                                             </div>
                                         {% endif %}
@@ -149,7 +86,7 @@
                                 <td class="bf-preco fw-bold">
                                     R$ {{ (subtotal / 100)|number_format(2, ',', '.') }}
                                 </td>
-                                <td style="white-space: nowrap;">
+                                <td class="bf-carrinho-acoes">
                                     <div class="d-flex align-items-center gap-1">
                                         <form action="{{ path('loja_carrinho_remover', {id: produto.id}) }}" method="post" class="m-0" data-turbo="false">
                                             <input type="hidden" name="_token" value="{{ csrf_token('remover_carrinho' ~ produto.id) }}">
@@ -194,22 +131,5 @@
             </div>
         </form>
 
-        <script>
-            document
-                .getElementById("form-checkout")
-                .addEventListener("submit", function () {
-                    const container = document.getElementById("checkout-inputs");
-                    container.innerHTML = "";
-                    document
-                        .querySelectorAll(".bf-item-check:checked")
-                        .forEach(function (cb) {
-                            const input = document.createElement("input");
-                            input.type = "hidden";
-                            input.name = "itens_selecionados[]";
-                            input.value = cb.value;
-                            container.appendChild(input);
-                        });
-                });
-        </script>
     {% endif %}
 {% endblock %}

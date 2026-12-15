@@ -96,3 +96,14 @@
 .bd-mode-toggle .dropdown-menu .active .bi {
   display: block !important;
 }
+.app-form-categoria {
+  max-width: 480px;
+}
+
+.app-form-produto {
+  max-width: 560px;
+}
+
+.app-form-produto-imagem {
+  max-width: 160px;
+}
